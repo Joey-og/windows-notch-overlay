@@ -4,6 +4,63 @@ const MediaPlayerView = (() => {
   const STYLES = ['theme', 'modern'];
   const FALLBACK_ACCENT = '#1db954';
 
+  const STRINGS = {
+    en: {
+      backToMenus: 'Back to menus',
+      thisComputer: 'This computer',
+      openInSeparateWindow: 'Open in separate window',
+      closeSeparateWindow: 'Close the separate window',
+      alwaysOnTop: 'Always on top',
+      alwaysOnTopOn: 'Always on top: on',
+      alwaysOnTopOff: 'Always on top: off',
+      close: 'Close',
+      closeWindow: 'Close window',
+      media: 'Media',
+      waitingForMedia: 'Waiting for media',
+      playbackPosition: 'Playback position',
+      shuffle: 'Shuffle',
+      previous: 'Previous',
+      play: 'Play',
+      pause: 'Pause',
+      next: 'Next',
+      repeat: 'Repeat',
+      repeatTrack: 'Repeat track',
+      repeatList: 'Repeat list',
+      unknownTrack: 'Unknown track'
+    },
+    tr: {
+      backToMenus: 'Menülere dön',
+      thisComputer: 'Bu bilgisayar',
+      openInSeparateWindow: 'Ayrı pencerede aç',
+      closeSeparateWindow: 'Ayrı pencereyi kapat',
+      alwaysOnTop: 'Her zaman üstte',
+      alwaysOnTopOn: 'Her zaman üstte: açık',
+      alwaysOnTopOff: 'Her zaman üstte: kapalı',
+      close: 'Kapat',
+      closeWindow: 'Pencereyi kapat',
+      media: 'Medya',
+      waitingForMedia: 'Medya bekleniyor',
+      playbackPosition: 'Çalma konumu',
+      shuffle: 'Karıştır',
+      previous: 'Önceki',
+      play: 'Oynat',
+      pause: 'Duraklat',
+      next: 'Sonraki',
+      repeat: 'Tekrarla',
+      repeatTrack: 'Parçayı tekrarla',
+      repeatList: 'Listeyi tekrarla',
+      unknownTrack: 'Bilinmeyen parça'
+    }
+  };
+
+  let strings = STRINGS.en;
+  const liveViews = new Set();
+
+  function setLanguage(code) {
+    strings = STRINGS[code] || STRINGS.en;
+    liveViews.forEach((view) => view.relabel());
+  }
+
   const ICONS = {
     back: '<path d="m15 18-6-6 6-6"/>',
     shuffle: '<path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="m4 4 5 5"/>',
@@ -28,38 +85,38 @@ const MediaPlayerView = (() => {
       <div class="mp-backdrop" aria-hidden="true"><img class="mp-backdrop-img" alt="" hidden /></div>
       <div class="mp-content">
         <header class="mp-header">
-          <button class="mp-icon-btn mp-back" type="button" data-mp-action="back" title="Menülere dön" aria-label="Menülere dön">${svg('back')}</button>
-          <span class="mp-device">Bu bilgisayar</span>
+          <button class="mp-icon-btn mp-back" type="button" data-mp-action="back" title="Back to menus" aria-label="Back to menus">${svg('back')}</button>
+          <span class="mp-device">This computer</span>
           <div class="mp-header-actions">
-            <button class="mp-icon-btn mp-detach" type="button" data-mp-action="detach" title="Ayrı pencerede aç" aria-label="Ayrı pencerede aç" aria-pressed="false">${svg('detach')}</button>
-            <button class="mp-icon-btn mp-pin" type="button" data-mp-action="pin" title="Her zaman üstte" aria-label="Her zaman üstte" aria-pressed="true">${svg('pin')}</button>
-            <button class="mp-icon-btn mp-close" type="button" data-mp-action="close" title="Kapat" aria-label="Pencereyi kapat">${svg('close')}</button>
+            <button class="mp-icon-btn mp-detach" type="button" data-mp-action="detach" title="Open in separate window" aria-label="Open in separate window" aria-pressed="false">${svg('detach')}</button>
+            <button class="mp-icon-btn mp-pin" type="button" data-mp-action="pin" title="Always on top" aria-label="Always on top" aria-pressed="true">${svg('pin')}</button>
+            <button class="mp-icon-btn mp-close" type="button" data-mp-action="close" title="Close" aria-label="Close window">${svg('close')}</button>
           </div>
         </header>
         <div class="mp-cover"><img class="mp-cover-img" alt="" hidden /><span class="mp-cover-text">S</span></div>
         <div class="mp-info">
-          <div class="mp-app"><span class="mp-app-icon"></span><span class="mp-app-name" lang="en">Medya</span></div>
+          <div class="mp-app"><span class="mp-app-icon"></span><span class="mp-app-name" lang="en">Media</span></div>
           <div class="mp-line">
             <span class="mp-app-icon mp-line-icon"></span>
-            <span class="mp-title">Medya bekleniyor</span>
+            <span class="mp-title">Waiting for media</span>
             <span class="mp-artist"></span>
           </div>
         </div>
         <div class="mp-waves" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
         <div class="mp-timeline">
           <span class="mp-elapsed">0:00</span>
-          <div class="mp-track" role="slider" tabindex="0" aria-label="Çalma konumu" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="mp-track" role="slider" tabindex="0" aria-label="Playback position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
             <span class="mp-rail"><span class="mp-fill"></span></span>
             <span class="mp-thumb"></span>
           </div>
           <span class="mp-duration">--:--</span>
         </div>
         <div class="mp-controls">
-          <button class="mp-ctrl mp-shuffle" type="button" data-mp-command="shuffle" title="Karıştır" aria-label="Karıştır" aria-pressed="false">${svg('shuffle')}</button>
-          <button class="mp-ctrl" type="button" data-mp-command="previous" title="Önceki" aria-label="Önceki">${svg('previous')}</button>
-          <button class="mp-ctrl mp-play" type="button" data-mp-command="playPause" data-state="play" title="Oynat" aria-label="Oynat">${svg('play', 'mp-icon-play')}${svg('pause', 'mp-icon-pause')}</button>
-          <button class="mp-ctrl" type="button" data-mp-command="next" title="Sonraki" aria-label="Sonraki">${svg('next')}</button>
-          <button class="mp-ctrl mp-repeat" type="button" data-mp-command="repeat" title="Tekrarla" aria-label="Tekrarla" aria-pressed="false">${svg('repeat')}<span class="mp-repeat-one">1</span></button>
+          <button class="mp-ctrl mp-shuffle" type="button" data-mp-command="shuffle" title="Shuffle" aria-label="Shuffle" aria-pressed="false">${svg('shuffle')}</button>
+          <button class="mp-ctrl" type="button" data-mp-command="previous" title="Previous" aria-label="Previous">${svg('previous')}</button>
+          <button class="mp-ctrl mp-play" type="button" data-mp-command="playPause" data-state="play" title="Play" aria-label="Play">${svg('play', 'mp-icon-play')}${svg('pause', 'mp-icon-pause')}</button>
+          <button class="mp-ctrl" type="button" data-mp-command="next" title="Next" aria-label="Next">${svg('next')}</button>
+          <button class="mp-ctrl mp-repeat" type="button" data-mp-command="repeat" title="Repeat" aria-label="Repeat" aria-pressed="false">${svg('repeat')}<span class="mp-repeat-one">1</span></button>
         </div>
       </div>
     </div>
@@ -184,7 +241,10 @@ const MediaPlayerView = (() => {
       previous: $('[data-mp-command="previous"]'),
       next: $('[data-mp-command="next"]'),
       detach: $('.mp-detach'),
-      pin: $('.mp-pin')
+      pin: $('.mp-pin'),
+      back: $('.mp-back'),
+      close: $('.mp-close'),
+      device: $('.mp-device')
     };
 
     let media = null;
@@ -255,14 +315,14 @@ const MediaPlayerView = (() => {
       node.dataset.playing = media?.status === 'playing' ? 'true' : 'false';
 
       if (!available) {
-        parts.appName.textContent = 'Medya';
-        parts.title.textContent = 'Medya bekleniyor';
+        parts.appName.textContent = strings.media;
+        parts.title.textContent = strings.waitingForMedia;
         parts.artist.textContent = '';
         setAppIcon('');
         setCover('', 'S');
       } else {
-        parts.appName.textContent = media.app || 'Medya';
-        parts.title.textContent = media.title || 'Bilinmeyen parça';
+        parts.appName.textContent = media.app || strings.media;
+        parts.title.textContent = media.title || strings.unknownTrack;
         parts.artist.textContent = media.artist || '';
         setAppIcon(media.app);
         setCover(media.thumbnailDataUrl || '', media.avatarText || String(media.app || 'M').slice(0, 1).toUpperCase());
@@ -271,7 +331,7 @@ const MediaPlayerView = (() => {
 
       const playing = media?.status === 'playing';
       parts.play.dataset.state = playing ? 'pause' : 'play';
-      parts.play.title = playing ? 'Duraklat' : 'Oynat';
+      parts.play.title = playing ? strings.pause : strings.play;
       parts.play.setAttribute('aria-label', parts.play.title);
 
       setButtonSupport(parts.shuffle, available && media.canShuffle === true);
@@ -281,7 +341,7 @@ const MediaPlayerView = (() => {
       parts.shuffle.setAttribute('aria-pressed', media?.shuffle === true ? 'true' : 'false');
       parts.repeat.dataset.repeat = media?.repeat || 'none';
       parts.repeat.setAttribute('aria-pressed', media?.repeat && media.repeat !== 'none' ? 'true' : 'false');
-      parts.repeat.title = media?.repeat === 'track' ? 'Parçayı tekrarla' : (media?.repeat === 'list' ? 'Listeyi tekrarla' : 'Tekrarla');
+      parts.repeat.title = media?.repeat === 'track' ? strings.repeatTrack : (media?.repeat === 'list' ? strings.repeatList : strings.repeat);
       node.dataset.canSeek = available && media.canSeek === true ? 'true' : 'false';
       parts.track.setAttribute('aria-disabled', node.dataset.canSeek === 'true' ? 'false' : 'true');
       renderProgress();
@@ -388,9 +448,28 @@ const MediaPlayerView = (() => {
       commitSeek(Math.max(0, Math.min(duration, positionOf(media) + step)));
     });
 
-    return {
+    function relabel() {
+      const setLabel = (button, label) => {
+        if (!button) return;
+        button.title = label;
+        button.setAttribute('aria-label', label);
+      };
+      setLabel(parts.back, strings.backToMenus);
+      setLabel(parts.close, strings.closeWindow);
+      setLabel(parts.shuffle, strings.shuffle);
+      setLabel(parts.previous, strings.previous);
+      setLabel(parts.next, strings.next);
+      if (parts.device) parts.device.textContent = strings.thisComputer;
+      parts.track.setAttribute('aria-label', strings.playbackPosition);
+      api.setDetached(parts.detach.getAttribute('aria-pressed') === 'true');
+      api.setPinned(parts.pin.getAttribute('aria-pressed') !== 'false');
+      update(media);
+    }
+
+    const api = {
       node,
       update,
+      relabel,
       tick: renderProgress,
       getMedia: () => media,
       setStyle(style) {
@@ -400,17 +479,19 @@ const MediaPlayerView = (() => {
       setDetached(open) {
         const active = open === true;
         parts.detach.setAttribute('aria-pressed', active ? 'true' : 'false');
-        parts.detach.title = active ? 'Ayrı pencereyi kapat' : 'Ayrı pencerede aç';
+        parts.detach.title = active ? strings.closeSeparateWindow : strings.openInSeparateWindow;
         parts.detach.setAttribute('aria-label', parts.detach.title);
       },
       setPinned(pinned) {
         const active = pinned !== false;
         parts.pin.setAttribute('aria-pressed', active ? 'true' : 'false');
-        parts.pin.title = active ? 'Her zaman üstte: açık' : 'Her zaman üstte: kapalı';
+        parts.pin.title = active ? strings.alwaysOnTopOn : strings.alwaysOnTopOff;
         parts.pin.setAttribute('aria-label', parts.pin.title);
       },
       togglePlay: () => runCommand('playPause')
     };
+    liveViews.add(api);
+    return api;
   }
 
   return Object.freeze({
@@ -418,6 +499,7 @@ const MediaPlayerView = (() => {
     create,
     formatTime,
     normalizeStyle,
-    positionOf
+    positionOf,
+    setLanguage
   });
 })();

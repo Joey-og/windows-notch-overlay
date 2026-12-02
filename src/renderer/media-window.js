@@ -16,11 +16,17 @@
     }
   });
 
+  const WINDOW_TITLES = { en: 'Media player', tr: 'Medya oynatıcı' };
+
   function applySettings(settings) {
     if (!settings) {
       return;
     }
     const appearance = settings.appearance || {};
+    const language = WINDOW_TITLES[appearance.language] ? appearance.language : 'en';
+    document.title = WINDOW_TITLES[language];
+    root.setAttribute('aria-label', WINDOW_TITLES[language]);
+    MediaPlayerView.setLanguage(language);
     Object.entries(NotchThemes.themeTokens(appearance)).forEach(([name, value]) => {
       document.documentElement.style.setProperty(name, value);
     });

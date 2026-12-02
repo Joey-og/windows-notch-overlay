@@ -943,6 +943,157 @@ footer {
   white-space: nowrap;
 }
 
+/* Chrome dock mini pill: fills the whole (small) overlay window while the
+   notch lives inside Chrome's address-bar row. */
+.docked-strip {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--dock-radius, 16px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+  z-index: 3;
+}
+
+.docked-strip[hidden] {
+  display: none;
+}
+
+.notch.is-docked .docked-strip {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.notch.is-docked .collapsed-strip,
+.notch.is-docked .expanded-panel {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.docked-eq {
+  display: none;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+  flex: 0 0 auto;
+}
+
+.docked-strip.has-media .docked-eq {
+  display: flex;
+}
+
+.docked-eq span {
+  width: 3px;
+  height: 4px;
+  border-radius: 1px;
+  background: var(--active);
+}
+
+.docked-strip.is-playing .docked-eq span {
+  animation: docked-eq-bounce 880ms ease-in-out infinite;
+}
+
+.docked-strip.is-playing .docked-eq span:nth-child(2) {
+  animation-delay: 140ms;
+}
+
+.docked-strip.is-playing .docked-eq span:nth-child(3) {
+  animation-delay: 280ms;
+}
+
+.docked-strip.is-playing .docked-eq span:nth-child(4) {
+  animation-delay: 420ms;
+}
+
+@keyframes docked-eq-bounce {
+  0%,
+  100% {
+    height: 4px;
+  }
+
+  50% {
+    height: 12px;
+  }
+}
+
+.docked-info {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+}
+
+.docked-title,
+.docked-clock {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.docked-clock {
+  color: var(--muted);
+}
+
+.docked-controls {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+  margin-left: auto;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms ease;
+}
+
+.docked-strip:hover .docked-controls,
+.docked-strip:focus-within .docked-controls {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.docked-control {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--text);
+  background: transparent;
+}
+
+.docked-control:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.docked-control svg {
+  width: 14px;
+  height: 14px;
+}
+
+.docked-control .icon-pause {
+  display: none;
+}
+
+.docked-control[data-state="pause"] .icon-play {
+  display: none;
+}
+
+.docked-control[data-state="pause"] .icon-pause {
+  display: block;
+}
+
 #mediaTitle {
   max-width: 150px;
 }

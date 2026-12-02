@@ -3,6 +3,7 @@ const path = require('node:path');
 const { powerMonitor } = require('electron');
 
 const { getDefaultRenderEndpoint } = require('./coreAudio');
+const { tr } = require('./localize');
 const { getCapabilityUsers, getPowerStatus } = require('./win32');
 
 const SYSTEM_ROOT = process.env.SystemRoot || 'C:\\Windows';
@@ -61,7 +62,7 @@ function createLiveActivityMonitor({ emit, readHeadphoneBattery, supportsBrightn
     emit({
       type: 'audio-output',
       deviceId,
-      name: endpoint.name || 'Ses çıkışı',
+      name: endpoint.name || tr('main.audioOutput', 'Ses çıkışı'),
       headphones: endpoint.headphones,
       level: endpoint.level,
       muted: endpoint.muted

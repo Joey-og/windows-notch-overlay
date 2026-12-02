@@ -1,3 +1,4 @@
+const { tr } = require('./localize');
 const path = require('node:path');
 const fs = require('node:fs/promises');
 const { app } = require('electron');
@@ -29,6 +30,9 @@ const DEFAULT_SETTINGS = Object.freeze({
     cornerRadius: 24,
     compactWidth: 250,
     compactHeight: 34,
+    dockWidth: 180,
+    dockHeight: 32,
+    dockRadius: 16,
     menuOrder: [
       'focus-assist',
       'bluetooth',
@@ -66,6 +70,13 @@ const DEFAULT_SETTINGS = Object.freeze({
       height: 236,
       positioned: false,
       alwaysOnTop: true
+    },
+    dockPosition: {
+      x: 0,
+      y: 0,
+      width: 0,
+      height: 0,
+      positioned: false
     },
     weatherCity: 'Istanbul',
     settingsOpenMode: 'overlay',
@@ -291,6 +302,9 @@ function normalizeSettings(settings) {
   appearance.cornerRadius = clampInteger(appearance.cornerRadius, 0, 28, DEFAULT_SETTINGS.appearance.cornerRadius);
   appearance.compactWidth = clampInteger(appearance.compactWidth, 200, 420, DEFAULT_SETTINGS.appearance.compactWidth);
   appearance.compactHeight = clampInteger(appearance.compactHeight, 28, 52, DEFAULT_SETTINGS.appearance.compactHeight);
+  appearance.dockWidth = clampInteger(appearance.dockWidth, 120, 320, DEFAULT_SETTINGS.appearance.dockWidth);
+  appearance.dockHeight = clampInteger(appearance.dockHeight, 28, 48, DEFAULT_SETTINGS.appearance.dockHeight);
+  appearance.dockRadius = clampInteger(appearance.dockRadius, 0, 24, DEFAULT_SETTINGS.appearance.dockRadius);
   appearance.compactIdleDelaySeconds = clampInteger(appearance.compactIdleDelaySeconds, 1, 60, DEFAULT_SETTINGS.appearance.compactIdleDelaySeconds);
   appearance.compactIdleOpacity = clampInteger(appearance.compactIdleOpacity, 20, 80, DEFAULT_SETTINGS.appearance.compactIdleOpacity);
   appearance.menuOrder = [...new Set(appearance.menuOrder.filter((item) => (
@@ -323,6 +337,11 @@ function normalizeSettings(settings) {
   mediaWindow.height = clampInteger(mediaWindow.height, MEDIA_WINDOW_LIMITS.minHeight, MEDIA_WINDOW_LIMITS.maxHeight, DEFAULT_SETTINGS.system.mediaWindow.height);
   mediaWindow.x = clampInteger(mediaWindow.x, -32000, 32000, 0);
   mediaWindow.y = clampInteger(mediaWindow.y, -32000, 32000, 0);
+  const dockPosition = system.dockPosition;
+  dockPosition.x = clampInteger(dockPosition.x, -32000, 32000, 0);
+  dockPosition.y = clampInteger(dockPosition.y, -32000, 32000, 0);
+  dockPosition.width = clampInteger(dockPosition.width, 0, 2000, 0);
+  dockPosition.height = clampInteger(dockPosition.height, 0, 2000, 0);
   system.screenVideo.width = clampInteger(system.screenVideo.width, 240, 1920, DEFAULT_SETTINGS.system.screenVideo.width);
   system.screenVideo.height = clampInteger(system.screenVideo.height, 135, 1080, DEFAULT_SETTINGS.system.screenVideo.height);
   system.screenVideo.url = normalizeHttpsUrl(system.screenVideo.url);
@@ -372,7 +391,7 @@ async function loadSettings() {
   try {
     const raw = await fs.readFile(target, 'utf8');
     if (Buffer.byteLength(raw, 'utf8') > MAX_SETTINGS_BYTES) {
-      throw new Error('Ayar dosyası izin verilen boyutu aşıyor.');
+      throw new Error(tr('main.settingsFileTooLarge', 'Ayar dosyası izin verilen boyutu aşıyor.'));
     }
     cachedSettings = mergeSettings(DEFAULT_SETTINGS, JSON.parse(raw));
   } catch (error) {
@@ -402,10 +421,10 @@ async function saveSettings(settings) {
 
 async function updateSettings(patch) {
   if (!isPlainObject(patch)) {
-    throw new TypeError('Ayar güncellemesi bir nesne olmalıdır.');
+    throw new TypeError(tr('main.settingsUpdateNotObject', 'Ayar güncellemesi bir nesne olmalıdır.'));
   }
   if (Buffer.byteLength(JSON.stringify(patch), 'utf8') > MAX_SETTINGS_BYTES) {
-    throw new RangeError('Ayar güncellemesi çok büyük.');
+    throw new RangeError(tr('main.settingsUpdateTooLarge', 'Ayar güncellemesi çok büyük.'));
   }
   const current = await loadSettings();
   return saveSettings(mergeSettings(current, patch));

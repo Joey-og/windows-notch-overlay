@@ -1,3 +1,4 @@
+const { tr } = require('./localize');
 const koffi = require('koffi');
 
 const user32 = koffi.load('user32.dll');
@@ -110,7 +111,7 @@ function readMonitorBrightness(monitor) {
   const level = Math.round(((current[0] - minimum[0]) / range) * 100);
 
   return {
-    name: monitor.szPhysicalMonitorDescription || 'DDC/CI monitör',
+    name: monitor.szPhysicalMonitorDescription || tr('main.ddciMonitor', 'DDC/CI monitör'),
     minimum: minimum[0],
     current: current[0],
     maximum: maximum[0],
@@ -128,7 +129,7 @@ function getExternalBrightnessState() {
       available: false,
       level: null,
       monitors: [],
-      message: 'DDC/CI parlaklık destekleyen monitör bulunamadı.'
+      message: tr('main.noDdciMonitor', 'DDC/CI parlaklık destekleyen monitör bulunamadı.')
     };
   }
 
@@ -140,8 +141,8 @@ function getExternalBrightnessState() {
     monitors,
     source: 'DDC/CI',
     message: monitors.length === 1
-      ? `Monitör parlaklığı ${clampPercent(average)}%`
-      : `${monitors.length} monitör parlaklığı ortalama ${clampPercent(average)}%`
+      ? tr('main.monitorBrightnessAverage', 'Monitör parlaklığı {level}%', { level: clampPercent(average) })
+      : tr('main.monitorsBrightnessAverage', '{count} monitör parlaklığı ortalama {level}%', { count: monitors.length, level: clampPercent(average) })
   };
 }
 
@@ -170,7 +171,7 @@ function setExternalBrightnessLevel(level) {
       ok: false,
       available: false,
       level: null,
-      message: 'DDC/CI ile monitör parlaklığı değiştirilemedi.'
+      message: tr('main.monitorBrightnessChangeFailed', 'DDC/CI ile monitör parlaklığı değiştirilemedi.')
     };
   }
 
@@ -181,8 +182,8 @@ function setExternalBrightnessLevel(level) {
     source: 'DDC/CI',
     monitors: changed,
     message: changed.length === 1
-      ? `Monitör parlaklığı ${nextLevel}%`
-      : `${changed.length} monitör parlaklığı ${nextLevel}%`
+      ? tr('main.monitorBrightnessAverage', 'Monitör parlaklığı {level}%', { level: nextLevel })
+      : tr('main.monitorsBrightnessSet', '{count} monitör parlaklığı {level}%', { count: changed.length, level: nextLevel })
   };
 }
 

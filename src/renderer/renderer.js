@@ -36,6 +36,9 @@ const elements = {
   activeWindow: document.getElementById('activeWindow'),
   toast: document.getElementById('toast'),
   notch: document.getElementById('notch'),
+  dockedStrip: document.getElementById('dockedStrip'),
+  dockedTitle: document.getElementById('dockedTitle'),
+  dockedClock: document.getElementById('dockedClock'),
   controlCenter: document.getElementById('controlCenter'),
   settingsPanel: document.getElementById('settingsPanel'),
   toolPanel: document.getElementById('toolPanel'),
@@ -170,7 +173,7 @@ const mediaStageView = MediaPlayerView.create(elements.mediaStage, {
     setMediaMode(false);
   },
   onDetach: () => toggleMediaWindow(),
-  onError: (error) => setToast(error?.message || 'Medya komutu çalışmadı')
+  onError: (error) => setToast(error?.message || t('text.mediaCommandFailed', 'Media command failed'))
 });
 
 const PAGE_SIZE = 8;
@@ -191,30 +194,49 @@ const CONTENT_EXTRAS_LEAVE_MS = 200;
 const SEARCH_PARAMS = new URLSearchParams(window.location.search);
 const IS_STANDALONE_SETTINGS_WINDOW = SEARCH_PARAMS.get('settingsWindow') === '1';
 
-const TURKISH_WEEKDAYS = [
-  'Pazar',
-  'Pazartesi',
-  'Salı',
-  'Çarşamba',
-  'Perşembe',
-  'Cuma',
-  'Cumartesi'
+const EN_WEEKDAYS = [
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday'
 ];
 
-const TURKISH_MONTHS = [
-  'Ocak',
-  'Şubat',
-  'Mart',
-  'Nisan',
-  'Mayıs',
-  'Haziran',
-  'Temmuz',
-  'Ağustos',
-  'Eylül',
-  'Ekim',
-  'Kasım',
-  'Aralık'
+const EN_MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December'
 ];
+
+const EN_WEEKDAYS_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+let currentLanguage = 'en';
+
+function weekdayNames() {
+  const names = currentDictionary && currentDictionary.calendar && currentDictionary.calendar.weekdays;
+  return Array.isArray(names) && names.length === 7 ? names : EN_WEEKDAYS;
+}
+
+function monthNames() {
+  const names = currentDictionary && currentDictionary.calendar && currentDictionary.calendar.months;
+  return Array.isArray(names) && names.length === 12 ? names : EN_MONTHS;
+}
+
+function weekdayShortNames() {
+  const names = currentDictionary && currentDictionary.calendar && currentDictionary.calendar.weekdaysShort;
+  return Array.isArray(names) && names.length === 7 ? names : EN_WEEKDAYS_SHORT;
+}
 
 const ICONS = {
   bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
@@ -256,18 +278,18 @@ const ACTIVITY_DISPLAY_MS = Object.freeze({
 });
 
 const MENU_ITEMS = [
-  { label: 'Odaklanma yardımı', labelKey: 'menu.focus-assist', icon: 'bell', action: 'focus-assist', stateKey: 'silent' },
+  { label: 'Focus assist', labelKey: 'menu.focus-assist', icon: 'bell', action: 'focus-assist', stateKey: 'silent' },
   { label: 'Bluetooth', labelKey: 'menu.bluetooth', icon: 'bluetooth', action: 'bluetooth', stateKey: 'bluetooth' },
   { label: 'Mikrofon', labelKey: 'menu.microphone', icon: 'microphone', action: 'microphone', stateKey: 'microphone' },
   { label: 'Kamera', labelKey: 'menu.camera', icon: 'camera', action: 'camera', stateKey: 'camera' },
-  { label: 'Ekran görüntüsü', labelKey: 'menu.screenshot-full', icon: 'screenshot', action: 'screenshot-full' },
+  { label: 'Screenshot', labelKey: 'menu.screenshot-full', icon: 'screenshot', action: 'screenshot-full' },
   { label: 'Ses mikseri', labelKey: 'menu.volume-mixer', icon: 'volume', action: 'volume-mixer' },
-  { label: 'Parlaklık', labelKey: 'menu.brightness', icon: 'sun', action: 'brightness', stateKey: 'brightness' },
-  { label: 'Karanlık mod', labelKey: 'menu.dark-mode', icon: 'moon', action: 'dark-mode', stateKey: 'darkMode' },
-  { label: 'Gece Işığı', labelKey: 'menu.night-light', icon: 'eye', action: 'night-light', stateKey: 'nightLight' },
-  { label: 'Güç Tasarrufu', labelKey: 'menu.battery', icon: 'battery', action: 'battery', stateKey: 'batterySaver' },
-  { label: 'Pil detayı', labelKey: 'menu.battery-detail', icon: 'battery', action: 'battery-detail', stateKey: 'batterySaver' },
-  { label: 'Ağ', labelKey: 'menu.network', icon: 'wifi', action: 'network', stateKey: 'network' },
+  { label: 'Brightness', labelKey: 'menu.brightness', icon: 'sun', action: 'brightness', stateKey: 'brightness' },
+  { label: 'Dark mode', labelKey: 'menu.dark-mode', icon: 'moon', action: 'dark-mode', stateKey: 'darkMode' },
+  { label: 'Night light', labelKey: 'menu.night-light', icon: 'eye', action: 'night-light', stateKey: 'nightLight' },
+  { label: 'Power saving', labelKey: 'menu.battery', icon: 'battery', action: 'battery', stateKey: 'batterySaver' },
+  { label: 'Battery detail', labelKey: 'menu.battery-detail', icon: 'battery', action: 'battery-detail', stateKey: 'batterySaver' },
+  { label: 'Network', labelKey: 'menu.network', icon: 'wifi', action: 'network', stateKey: 'network' },
   { label: 'Bildirimler', labelKey: 'menu.notification-center', icon: 'listBell', action: 'notification-center' },
   { label: 'Takvim', labelKey: 'menu.calendar', icon: 'calendar', action: 'calendar' },
   { label: 'Hava durumu', labelKey: 'menu.weather', icon: 'cloudSun', action: 'weather' },
@@ -275,7 +297,7 @@ const MENU_ITEMS = [
   { label: 'Arama', labelKey: 'menu.search', icon: 'search', action: 'search' },
   { label: 'Pomodoro', labelKey: 'menu.pomodoro', icon: 'timer', action: 'pomodoro' },
   { label: 'Notlar', labelKey: 'menu.notes', icon: 'note', action: 'notes' },
-  { label: 'RAM temizleyici', labelKey: 'menu.ram-cleaner', icon: 'memory', action: 'ram-cleaner' }
+  { label: 'RAM cleaner', labelKey: 'menu.ram-cleaner', icon: 'memory', action: 'ram-cleaner' }
 ];
 
 const DEFAULT_MENU_ORDER = MENU_ITEMS.map((item) => item.action);
@@ -284,11 +306,11 @@ const DEFAULT_CUSTOM_THEME = NotchThemes.DEFAULT_CUSTOM_THEME;
 const THEME_PRESETS = NotchThemes.THEME_PRESETS;
 
 const CUSTOM_COLOR_FIELDS = [
-  { key: 'panel', label: 'Ana panel' },
-  { key: 'surface', label: 'Menü yüzeyi' },
-  { key: 'text', label: 'Metin' },
-  { key: 'active', label: 'Aktif renk' },
-  { key: 'connected', label: 'Bağlı durum' }
+  { key: 'panel', label: 'Main panel' },
+  { key: 'surface', label: 'Menu surface' },
+  { key: 'text', label: 'Text' },
+  { key: 'active', label: 'Active color' },
+  { key: 'connected', label: 'Connected state' }
 ];
 
 const EXTERNAL_APPS = [
@@ -402,6 +424,9 @@ const DEFAULT_SETTINGS = {
     cornerRadius: 24,
     compactWidth: 250,
     compactHeight: 34,
+    dockWidth: 180,
+    dockHeight: 32,
+    dockRadius: 16,
     menuOrder: DEFAULT_MENU_ORDER
   },
   system: {
@@ -457,26 +482,26 @@ const DEFAULT_SETTINGS = {
 };
 
 const FEATURE_HELP = {
-  'focus-assist': 'Odaklanma yardımı durumunu değiştirir.',
-  bluetooth: 'Bluetooth adaptörünü aç/kapatmayı dener.',
-  microphone: 'Ayarlarda seçili Windows kayıt aygıtını devre dışı bırakır veya etkinleştirir.',
-  camera: 'Kamera gizlilik iznini değiştirir.',
-  'screenshot-full': 'Tam ekran görüntüsünü Resimler klasörüne kaydeder.',
-  'volume-mixer': 'Uygulama içi ses mikserini açar.',
-  brightness: 'Çentik içinde parlaklık kaydırıcısı açar.',
-  'dark-mode': 'Windows koyu/açık tema durumunu değiştirir.',
-  'night-light': 'Hızlı panel açmadan Gece Işığı durumunu değiştirir.',
-  battery: 'Laptopta pil tasarrufu, kasada güç tasarrufu planını yönetir.',
-  'battery-detail': 'Pil veya güç tasarrufu durumunu detaylı gösterir.',
-  network: 'Ayarlar yerine Windows ağ hızlı panelini açar.',
-  'notification-center': 'Son Windows bildirimlerini çentik içinde listeler.',
-  calendar: 'Bugünün takvim görünümünü ve günleri gösterir.',
-  weather: 'Seçilen şehir için hava durumu panelini açar.',
-  alarms: 'Çentik içinde alarm oluşturur.',
-  search: 'Çentik içinde arama kutusu açar.',
-  pomodoro: 'Odak ve mola sayacını çentikte açar.',
-  notes: 'Kısa notları çentik içinde tutar.',
-  'ram-cleaner': 'Kullanılmayan çalışma belleklerini temizleyerek RAM boşaltır.'
+  'focus-assist': 'Toggle Focus assist.',
+  bluetooth: 'Toggle the Bluetooth adapter.',
+  microphone: 'Disables or enables the Windows recording device selected in Settings.',
+  camera: 'Change camera privacy permission.',
+  'screenshot-full': 'Save a full screenshot to the Pictures folder.',
+  'volume-mixer': 'Open the in-app volume mixer.',
+  brightness: 'Open a brightness slider in the notch.',
+  'dark-mode': 'Toggle the Windows dark/light theme.',
+  'night-light': 'Toggle Night light without opening the quick panel.',
+  battery: 'Manage battery saver on laptops or the power saver plan on desktops.',
+  'battery-detail': 'Show battery or power saver status in detail.',
+  network: 'Open the Windows network quick panel instead of Settings.',
+  'notification-center': 'List recent Windows notifications inside the notch.',
+  calendar: "Show today's calendar view and days.",
+  weather: 'Open the weather panel for the selected city.',
+  alarms: 'Create alarms inside the notch.',
+  search: 'Open a search box inside the notch.',
+  pomodoro: 'Open the focus and break timer in the notch.',
+  notes: 'Keep short notes inside the notch.',
+  'ram-cleaner': 'Free RAM by clearing unused working sets.'
 };
 
 let collapseTimer;
@@ -540,6 +565,29 @@ function t(path, fallback) {
   return readPath(currentDictionary, path) || fallback || path;
 }
 
+function tf(path, fallback, vars) {
+  let text = t(path, fallback);
+  for (const [name, value] of Object.entries(vars || {})) {
+    text = text.split(`{${name}}`).join(String(value));
+  }
+  return text;
+}
+
+function applyStaticTranslations() {
+  document.querySelectorAll('[data-i18n]').forEach((node) => {
+    node.textContent = t(node.dataset.i18n, node.textContent);
+  });
+  document.querySelectorAll('[data-i18n-title]').forEach((node) => {
+    node.title = t(node.dataset.i18nTitle, node.title);
+  });
+  document.querySelectorAll('[data-i18n-aria-label]').forEach((node) => {
+    node.setAttribute('aria-label', t(node.dataset.i18nAriaLabel, node.getAttribute('aria-label') || ''));
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach((node) => {
+    node.setAttribute('placeholder', t(node.dataset.i18nPlaceholder, node.getAttribute('placeholder') || ''));
+  });
+}
+
 function pad2(value) {
   return String(value).padStart(2, '0');
 }
@@ -566,6 +614,30 @@ function normalizeCompactHeight(value) {
     return DEFAULT_SETTINGS.appearance.compactHeight;
   }
   return Math.max(28, Math.min(52, Math.round(next)));
+}
+
+function normalizeDockWidth(value) {
+  const next = Number(value);
+  if (!Number.isFinite(next)) {
+    return DEFAULT_SETTINGS.appearance.dockWidth;
+  }
+  return Math.max(120, Math.min(320, Math.round(next)));
+}
+
+function normalizeDockHeight(value) {
+  const next = Number(value);
+  if (!Number.isFinite(next)) {
+    return DEFAULT_SETTINGS.appearance.dockHeight;
+  }
+  return Math.max(28, Math.min(48, Math.round(next)));
+}
+
+function normalizeDockRadius(value) {
+  const next = Number(value);
+  if (!Number.isFinite(next)) {
+    return DEFAULT_SETTINGS.appearance.dockRadius;
+  }
+  return Math.max(0, Math.min(24, Math.round(next)));
 }
 
 function normalizeCompactIdleDelay(value) {
@@ -607,7 +679,15 @@ function normalizeNotchAppearance(appearance) {
 
   cornerRadius = Math.min(cornerRadius, Math.floor(compactHeight / 2));
 
-  return { notchStyle, cornerRadius, compactWidth, compactHeight };
+  return {
+    notchStyle,
+    cornerRadius,
+    compactWidth,
+    compactHeight,
+    dockWidth: normalizeDockWidth(appearance.dockWidth),
+    dockHeight: normalizeDockHeight(appearance.dockHeight),
+    dockRadius: normalizeDockRadius(appearance.dockRadius)
+  };
 }
 
 function normalizeSettings(settings) {
@@ -622,6 +702,9 @@ function normalizeSettings(settings) {
   appearance.cornerRadius = migrated.cornerRadius;
   appearance.compactWidth = migrated.compactWidth;
   appearance.compactHeight = migrated.compactHeight;
+  appearance.dockWidth = migrated.dockWidth;
+  appearance.dockHeight = migrated.dockHeight;
+  appearance.dockRadius = migrated.dockRadius;
   appearance.compactIdleDelaySeconds = normalizeCompactIdleDelay(appearance.compactIdleDelaySeconds);
   appearance.compactIdleOpacity = normalizeCompactIdleOpacity(appearance.compactIdleOpacity);
   const system = {
@@ -752,6 +835,7 @@ function applyTheme() {
   elements.notch.style.setProperty('--notch-radius-sm', `${Math.min(cornerRadius, Math.floor(compactHeight / 2))}px`);
   elements.notch.style.setProperty('--compact-width', `${compactWidth}px`);
   elements.notch.style.setProperty('--compact-height', `${compactHeight}px`);
+  elements.notch.style.setProperty('--dock-radius', `${normalizeDockRadius(appSettings.appearance.dockRadius)}px`);
   const compactIdleOpacity = normalizeCompactIdleOpacity(appSettings.appearance.compactIdleOpacity);
   elements.notch.style.setProperty('--compact-idle-opacity', `${compactIdleOpacity}%`);
   elements.notch.style.setProperty('--compact-idle-text-opacity', String(compactIdleOpacity / 100));
@@ -780,6 +864,9 @@ function applyTheme() {
   syncRange('cornerRadiusRange', 'cornerRadiusValue', cornerRadius);
   syncRange('compactWidthRange', 'compactWidthValue', compactWidth);
   syncRange('compactHeightRange', 'compactHeightValue', compactHeight);
+  syncRange('dockWidthRange', 'dockWidthValue', normalizeDockWidth(appSettings.appearance.dockWidth));
+  syncRange('dockHeightRange', 'dockHeightValue', normalizeDockHeight(appSettings.appearance.dockHeight));
+  syncRange('dockRadiusRange', 'dockRadiusValue', normalizeDockRadius(appSettings.appearance.dockRadius));
   syncRange('compactIdleOpacityRange', 'compactIdleOpacityValue', compactIdleOpacity);
   const compactIdleOpacityOutput = document.getElementById('compactIdleOpacityValue');
   if (compactIdleOpacityOutput) {
@@ -977,12 +1064,13 @@ function privacyStartActivities(started) {
   return [...new Set([...camera, ...microphone])].map((name) => {
     const usesCamera = camera.includes(name);
     const usesMicrophone = microphone.includes(name);
-    const resource = usesCamera && usesMicrophone ? 'kameranı ve mikrofonunu' : usesCamera ? 'kameranı' : 'mikrofonunu';
+    const privacyKey = usesCamera && usesMicrophone ? 'text.privacyUsingBoth' : usesCamera ? 'text.privacyUsingCamera' : 'text.privacyUsingMicrophone';
+    const privacyFallback = usesCamera && usesMicrophone ? '{name} is using your camera and microphone' : usesCamera ? '{name} is using your camera' : '{name} is using your microphone';
     return {
       kind: 'privacy',
       icon: usesCamera ? 'camera' : 'microphone',
       tone: usesCamera ? 'camera' : 'microphone',
-      label: `${name} ${resource} kullanıyor`,
+      label: tf(privacyKey, privacyFallback, { name }),
       app: name,
       resources: [usesCamera ? 'camera' : '', usesMicrophone ? 'microphone' : ''].filter(Boolean)
     };
@@ -1029,7 +1117,7 @@ function handleLiveActivity(event) {
         deviceId: event.deviceId,
         icon: event.headphones ? 'headphones' : 'volume',
         tone: 'connected',
-        label: String(event.name || 'Ses çıkışı').slice(0, 80),
+        label: String(event.name || t('text.audioOutput', 'Audio output')).slice(0, 80),
         value: event.muted ? 'Sessiz' : '',
         durationMs: ACTIVITY_DISPLAY_MS['audio-output']
       });
@@ -1044,7 +1132,7 @@ function handleLiveActivity(event) {
         kind: 'power',
         icon: event.charging ? 'charging' : 'unplugged',
         tone: event.charging ? 'charging' : '',
-        label: event.charging ? 'Şarj oluyor' : 'Pille çalışıyor',
+        label: event.charging ? t('text.charging', 'Charging') : t('text.onBattery', 'On battery'),
         meter: event.percent,
         value: percentText(event.percent),
         durationMs: ACTIVITY_DISPLAY_MS.power
@@ -1055,7 +1143,7 @@ function handleLiveActivity(event) {
         kind: 'battery-low',
         icon: 'batteryLow',
         tone: 'low',
-        label: 'Pil azaldı',
+        label: t('text.batteryLow', 'Battery low'),
         meter: event.percent,
         value: percentText(event.percent),
         durationMs: ACTIVITY_DISPLAY_MS['battery-low']
@@ -1123,7 +1211,7 @@ function updateClock() {
     ? `${pad2(now.getHours())}:${pad2(now.getMinutes())}`
     : time;
   const compactDate = `${pad2(now.getDate())}.${pad2(now.getMonth() + 1)}.${now.getFullYear()}`;
-  const date = `${TURKISH_WEEKDAYS[now.getDay()]}, ${pad2(now.getDate())} ${TURKISH_MONTHS[now.getMonth()]}`;
+  const date = `${weekdayNames()[now.getDay()]}, ${pad2(now.getDate())} ${monthNames()[now.getMonth()]}`;
   const usePomodoro = appSettings.content.primaryWidget === 'pomodoro' || pomodoro.running;
   const primaryTime = usePomodoro ? formatDuration(pomodoro.remainingSeconds) : compactTime;
   const primaryDate = usePomodoro ? '' : compactDate;
@@ -1140,6 +1228,9 @@ function updateClock() {
   elements.dateFull.textContent = usePomodoro ? '' : date;
   elements.dateFull.hidden = usePomodoro;
   renderContentExtras();
+  if (overlayModeState === 'docked') {
+    renderDockedStrip();
+  }
 }
 
 function finishHidingContentExtras() {
@@ -1181,14 +1272,14 @@ function renderContentExtras() {
 
   const items = [];
   if (appSettings.content.showDownloadSpeed) {
-    items.push({ title: 'İndirme hızı', label: '↓', hiddenLabel: true, value: networkExtras.downloadSpeed });
-    items.push({ title: 'Yükleme hızı', label: '↑', hiddenLabel: true, value: networkExtras.uploadSpeed });
+    items.push({ title: t('ui.downloadSpeed', 'Download speed'), label: '↓', hiddenLabel: true, value: networkExtras.downloadSpeed });
+    items.push({ title: t('text.uploadSpeed', 'Upload speed'), label: '↑', hiddenLabel: true, value: networkExtras.uploadSpeed });
   }
   if (appSettings.content.showPing) {
     items.push({ title: '', label: 'Ping', value: networkExtras.ping });
   }
   if (appSettings.content.showHeadphoneBattery) {
-    items.push({ title: '', label: 'Kulaklık', value: networkExtras.headphoneBattery });
+    items.push({ title: '', label: t('text.headphones', 'Headphones'), value: networkExtras.headphoneBattery });
   }
 
   const shown = elements.notch.classList.contains('has-content-extras')
@@ -1321,16 +1412,19 @@ function syncGameState(state) {
 function renderMedia(media) {
   lastMediaState = media || null;
   mediaStageView.update(lastMediaState);
+  if (overlayModeState === 'docked') {
+    renderDockedStrip();
+  }
 
   if (!media?.available) {
-    elements.mediaTitle.textContent = 'Medya kontrolleri hazır';
+    elements.mediaTitle.textContent = t('text.mediaReady', 'Media controls ready');
     elements.mediaArtist.textContent = '';
     setPlayPauseButtons('open');
     updateDynamicMediaMode();
     return;
   }
 
-  elements.mediaTitle.textContent = media.title || 'Bilinmeyen parça';
+  elements.mediaTitle.textContent = media.title || t('text.unknownTrack', 'Unknown track');
   elements.mediaArtist.textContent = [media.artist, media.status].filter(Boolean).join(' - ');
   setPlayPauseButtons(media.status);
   updateDynamicMediaMode();
@@ -1342,9 +1436,9 @@ function syncMediaWindowState(state) {
   document.querySelectorAll('[data-toggle-media-window]').forEach((button) => {
     button.setAttribute('aria-pressed', open ? 'true' : 'false');
     button.classList.toggle('is-current', open);
-    button.title = open ? 'Ayrı medya penceresini kapat' : 'Medyayı ayrı pencerede aç';
+    button.title = open ? t('text.closeMediaWindow', 'Close the separate media window') : t('text.openMediaWindow', 'Open media in a separate window');
     if (button.classList.contains('inline-action')) {
-      button.textContent = open ? 'Pencereyi kapat' : 'Pencereyi aç';
+      button.textContent = open ? t('text.closeWindow', 'Close window') : t('ui.openWindow', 'Open window');
     }
   });
 }
@@ -1353,13 +1447,13 @@ async function toggleMediaWindow() {
   try {
     syncMediaWindowState(await api.toggleMediaWindow());
   } catch (error) {
-    setToast(error?.message || 'Medya penceresi açılamadı');
+    setToast(error?.message || t('text.mediaWindowFailed', 'The media window could not be opened'));
   }
 }
 
 function setPlayPauseButtons(status) {
   const isPlaying = status === 'playing';
-  const label = isPlaying ? 'Duraklat' : 'Oynat';
+  const label = isPlaying ? t('text.pause', 'Pause') : t('text.play', 'Play');
   document.querySelectorAll('[data-media="playPause"]').forEach((button) => {
     button.dataset.state = isPlaying ? 'pause' : 'play';
     button.title = label;
@@ -1490,7 +1584,7 @@ function renderMenu() {
   const pages = chunkItems(visibleItems, PAGE_SIZE);
 
   if (!pages.length) {
-    elements.menuPages.innerHTML = '<div class="menu-empty">Hızlı menüler ayarlardan kapalı.</div>';
+    elements.menuPages.innerHTML = `<div class="menu-empty">${escapeHtml(t('text.quickMenusDisabled', 'Quick menus are turned off in settings.'))}</div>`;
     elements.menuDots.innerHTML = '';
     return;
   }
@@ -1516,7 +1610,7 @@ function renderFeatureSettings() {
   elements.featureSettingsList.innerHTML = orderedMenuItems().map((item) => {
     const enabled = isFeatureEnabled(item.action);
     const label = menuLabel(item);
-    const help = t(`featureHelp.${item.action}`, FEATURE_HELP[item.action] || 'Hızlı menü öğesini gösterir.');
+    const help = t(`featureHelp.${item.action}`, FEATURE_HELP[item.action] || t('text.showQuickMenuItem', 'Show the quick menu item.'));
     return `
       <article class="feature-card${enabled ? ' is-enabled' : ''}">
         <div class="feature-card-icon" aria-hidden="true">${menuIconSvg(item)}</div>
@@ -1547,23 +1641,23 @@ function renderExternalApps() {
     return;
   }
 
-  const quickRows = '<div class="menu-empty">Harici uygulamalar ayarlardan yönetilir.</div>';
+  const quickRows = `<div class="menu-empty">${escapeHtml(t('text.externalAppsManaged', 'External apps are managed from settings.'))}</div>`;
 
   const settingsRows = EXTERNAL_APPS.map((app) => {
     const integration = appSettings.integrations[app.id] || {};
     const connectionControl = integration.connected
       ? `
         <div class="integration-connected-actions">
-          <button class="icon-action" type="button" data-integration-config="${escapeHtml(app.id)}" title="${escapeHtml(app.name)} ayarları" aria-label="${escapeHtml(app.name)} ayarları">
+          <button class="icon-action" type="button" data-integration-config="${escapeHtml(app.id)}" title="${escapeHtml(tf('text.appSettingsFor', '{name} settings', { name: app.name }))}" aria-label="${escapeHtml(tf('text.appSettingsFor', '{name} settings', { name: app.name }))}">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" />
               <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 0 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1A2 2 0 0 1 4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.3 7A2 2 0 0 1 7.1 4.2l.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.6V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1A2 2 0 0 1 19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.1a2 2 0 0 1 0 4H21a1.7 1.7 0 0 0-1.6 1Z" />
             </svg>
           </button>
-          <span class="integration-state-pill">Bağlandı</span>
+          <span class="integration-state-pill">${escapeHtml(t('text.connected', 'Connected'))}</span>
         </div>
       `
-      : `<button class="inline-action" type="button" data-integration-connect="${escapeHtml(app.id)}">Bağla</button>`;
+      : `<button class="inline-action" type="button" data-integration-connect="${escapeHtml(app.id)}">${escapeHtml(t('text.connect', 'Connect'))}</button>`;
 
     return `
       <article class="external-app-row external-settings-card">
@@ -1571,7 +1665,7 @@ function renderExternalApps() {
           <span class="external-app-badge external-logo" style="--app-accent:${escapeHtml(integration.accent || app.accent || '#2563eb')}">${externalAppLogo(app)}</span>
           <div>
             <strong>${escapeHtml(app.name)}</strong>
-            <span>${escapeHtml(app.description)}</span>
+            <span>${escapeHtml(t(`integrations.${app.id}.description`, app.description))}</span>
           </div>
           ${connectionControl}
         </div>
@@ -1600,7 +1694,7 @@ function renderIntegrationModalBody(appId) {
     const enabled = integration.events?.[event.id] !== false;
     return `
       <button class="event-chip${enabled ? ' is-on' : ''}" type="button" data-integration-event="${escapeHtml(app.id)}:${escapeHtml(event.id)}">
-        ${escapeHtml(event.label)}
+        ${escapeHtml(t(`integrations.${app.id}.events.${event.id}`, event.label))}
       </button>
     `;
   }).join('');
@@ -1610,10 +1704,10 @@ function renderIntegrationModalBody(appId) {
         return `
           <div class="integration-auth-card is-connected">
             <div>
-              <strong>Gerçek GitHub bildirimi aktif</strong>
-              <span>${escapeHtml(account ? `Hesap: ${account}` : 'GitHub API bildirimi okunuyor.')}</span>
+              <strong>${escapeHtml(t('text.githubNotificationsActive', 'Real GitHub notifications are active'))}</strong>
+              <span>${escapeHtml(account ? tf('text.accountLabel', 'Account: {account}', { account }) : t('text.githubReading', 'Reading GitHub API notifications.'))}</span>
             </div>
-            <button class="inline-action danger" type="button" data-integration-disconnect="${escapeHtml(app.id)}">Bağlantıyı Kes</button>
+            <button class="inline-action danger" type="button" data-integration-disconnect="${escapeHtml(app.id)}">${escapeHtml(t('text.disconnect', 'Disconnect'))}</button>
           </div>
         `;
       }
@@ -1621,11 +1715,11 @@ function renderIntegrationModalBody(appId) {
       return `
         <form class="integration-auth-card" data-integration-auth-form="${escapeHtml(app.id)}">
           <label>
-            <span>${escapeHtml(app.auth.title)}</span>
+            <span>${escapeHtml(t(`integrations.${app.id}.authTitle`, app.auth.title))}</span>
             <input class="settings-input" type="password" autocomplete="off" spellcheck="false" data-integration-token placeholder="github_pat_... veya ghp_..." />
           </label>
-          <p>${escapeHtml(app.auth.help)}</p>
-          <button class="inline-action" type="submit">Gerçek Bağla</button>
+          <p>${escapeHtml(t(`integrations.${app.id}.help`, app.auth.help))}</p>
+          <button class="inline-action" type="submit">${escapeHtml(t('text.connectReal', 'Connect'))}</button>
         </form>
       `;
     }
@@ -1633,25 +1727,25 @@ function renderIntegrationModalBody(appId) {
     return `
       <div class="integration-auth-card is-limited">
         <div>
-          <strong>${escapeHtml(app.auth?.title || 'OAuth uygulama bilgisi gerekiyor')}</strong>
-          <span>${escapeHtml(app.auth?.help || 'Bu sağlayıcı için önce provider tarafında uygulama oluşturulmalı.')}</span>
+          <strong>${escapeHtml(app.auth?.title ? t(`integrations.${app.id}.authTitle`, app.auth.title) : t('text.oauthInfoRequired', 'OAuth app info is required'))}</strong>
+          <span>${escapeHtml(app.auth?.help ? t(`integrations.${app.id}.help`, app.auth.help) : t('text.providerAppFirst', 'An app must be created on the provider side first for this provider.'))}</span>
         </div>
       </div>
     `;
   })();
 
-  elements.integrationModalTitle.textContent = `${app.name} ayarları`;
+  elements.integrationModalTitle.textContent = tf('text.appSettingsFor', '{name} settings', { name: app.name });
   elements.integrationModalBody.innerHTML = `
     <div class="integration-modal-summary">
       <span class="external-app-badge external-logo" style="--app-accent:${escapeHtml(integration.accent || app.accent || '#2563eb')}">${externalAppLogo(app)}</span>
       <div>
         <strong>${escapeHtml(app.name)}</strong>
-        <span>${escapeHtml(integration.connected ? 'Bağlı' : (app.connectLabel || 'OAuth bağlantısı'))}</span>
+        <span>${escapeHtml(integration.connected ? t('text.linked', 'Linked') : (app.connectLabel || t('text.oauthConnection', 'OAuth connection')))}</span>
       </div>
     </div>
     ${authPanel}
     <label class="integration-color">
-      <span>Mesaj rengi</span>
+      <span>${escapeHtml(t('text.messageColor', 'Message color'))}</span>
       <input type="color" value="${escapeHtml(integration.accent || app.accent || '#2563eb')}" data-integration-color="${escapeHtml(app.id)}" />
     </label>
     <div class="event-chip-grid">${eventToggles}</div>
@@ -1704,15 +1798,15 @@ function normalizeVideoUrl(value) {
 function openInlineVideoStage() {
   const target = normalizeVideoUrl(appSettings.system.screenVideo?.url);
   if (!elements.videoStage || !elements.screenVideoView) {
-    return { ok: false, message: 'Video alanı bulunamadı.' };
+    return { ok: false, message: t('text.videoAreaNotFound', 'Video area not found.') };
   }
 
   if (appSettings.system.screenVideo?.enabled !== true) {
-    return { ok: false, message: 'Ekran içi video ayarlardan kapalı.' };
+    return { ok: false, message: t('text.screenVideoDisabled', 'In-screen video is turned off in settings.') };
   }
 
   if (!target) {
-    return { ok: false, message: 'Video adresi boş.' };
+    return { ok: false, message: t('text.videoAddressEmpty', 'The video address is empty.') };
   }
 
   clearTimeout(collapseTimer);
@@ -1729,9 +1823,9 @@ function openInlineVideoStage() {
   if (elements.screenVideoView.getAttribute('src') !== target) {
     elements.screenVideoView.setAttribute('src', target);
   }
-  elements.videoStageStatus.textContent = 'Oynatılıyor';
+  elements.videoStageStatus.textContent = t('text.playing', 'Playing');
   api.showControls();
-  return { ok: true, message: 'Video ana panelde açıldı.' };
+  return { ok: true, message: t('text.videoOpenedInPanel', 'Video opened in the main panel.') };
 }
 
 function closeInlineVideoStage() {
@@ -1739,7 +1833,7 @@ function closeInlineVideoStage() {
     elements.videoStage.hidden = true;
   }
   if (elements.videoStageStatus) {
-    elements.videoStageStatus.textContent = 'Video hazır';
+    elements.videoStageStatus.textContent = t('text.videoReady', 'Video ready');
   }
   elements.menuPages.closest('.menu-carousel').hidden = false;
   elements.menuDots.hidden = false;
@@ -1749,9 +1843,9 @@ function closeInlineVideoStage() {
 async function requestInlineVideoStage() {
   try {
     const result = await api.showScreenVideo();
-    setToast(result?.message || 'Video ana panelde açıldı');
+    setToast(result?.message || t('text.videoOpenedInPanel', 'Video opened in the main panel.'));
   } catch (error) {
-    setToast(error.message || 'Video ana panelde açılamadı');
+    setToast(error.message || t('text.videoOpenFailed', 'Video could not be opened in the main panel'));
   }
 }
 
@@ -1762,10 +1856,16 @@ function syncExternalAppsVisibility() {
 }
 
 async function loadLanguage(code) {
+  currentLanguage = code || 'en';
   try {
-    currentDictionary = await api.getLanguage(code || 'en') || {};
+    currentDictionary = await api.getLanguage(currentLanguage) || {};
   } catch {
     currentDictionary = {};
+  }
+  document.documentElement.lang = currentLanguage;
+  applyStaticTranslations();
+  if (typeof MediaPlayerView !== 'undefined' && typeof MediaPlayerView.setLanguage === 'function') {
+    MediaPlayerView.setLanguage(currentLanguage);
   }
 }
 
@@ -1900,12 +2000,12 @@ async function saveScreenVideoSettings() {
 
 function renderDeviceSelections() {
   if (elements.microphoneSelect && !elements.microphoneSelect.value) {
-    elements.microphoneSelect.innerHTML = '<option value="default">Varsayılan mikrofon</option>';
+    elements.microphoneSelect.innerHTML = `<option value="default">${escapeHtml(t('text.defaultMicrophone', 'Default microphone'))}</option>`;
     elements.microphoneSelect.value = appSettings.system.microphoneDeviceId || 'default';
   }
 
   if (elements.cameraSelect && !elements.cameraSelect.value) {
-    elements.cameraSelect.innerHTML = '<option value="default">Varsayılan kamera</option>';
+    elements.cameraSelect.innerHTML = `<option value="default">${escapeHtml(t('text.defaultCamera', 'Default camera'))}</option>`;
     elements.cameraSelect.value = appSettings.system.cameraDeviceId || 'default';
   }
 }
@@ -1918,14 +2018,14 @@ function renderDeviceOptions(devices = []) {
     const selectedId = appSettings.system.microphoneDeviceId || 'default';
     const selectedLabel = String(appSettings.system.microphoneDeviceLabel || '').trim();
     const microphoneOptions = [
-      '<option value="default">Varsayılan mikrofon</option>',
+      `<option value="default">${escapeHtml(t('text.defaultMicrophone', 'Default microphone'))}</option>`,
       ...microphones.map((device, index) => (
         `<option value="${escapeHtml(device.deviceId)}">${escapeHtml(device.label || `Mikrofon ${index + 1}`)}</option>`
       ))
     ];
     if (selectedId !== 'default' && !microphones.some((device) => device.deviceId === selectedId)) {
       microphoneOptions.push(
-        `<option value="${escapeHtml(selectedId)}">${escapeHtml(selectedLabel || 'Seçili mikrofon')} (devre dışı)</option>`
+        `<option value="${escapeHtml(selectedId)}">${escapeHtml(selectedLabel || t('text.selectedMicrophone', 'Selected microphone'))}${escapeHtml(t('text.disabledSuffix', ' (disabled)'))}</option>`
       );
     }
     elements.microphoneSelect.innerHTML = microphoneOptions.join('');
@@ -1934,7 +2034,7 @@ function renderDeviceOptions(devices = []) {
 
   if (elements.cameraSelect) {
     elements.cameraSelect.innerHTML = [
-      '<option value="default">Varsayılan kamera</option>',
+      `<option value="default">${escapeHtml(t('text.defaultCamera', 'Default camera'))}</option>`,
       ...cameras.map((device, index) => (
         `<option value="${escapeHtml(device.deviceId)}">${escapeHtml(device.label || `Kamera ${index + 1}`)}</option>`
       ))
@@ -1991,6 +2091,7 @@ function applyLanguageText() {
     }
     label.textContent = t(`settings.${button.dataset.settingsSection}`, label.textContent);
   });
+  applyStaticTranslations();
 }
 
 function settingsFingerprint(settings) {
@@ -2278,11 +2379,11 @@ function formatAlarmDue(timestamp) {
 
 function repeatLabel(value) {
   if (value === 'interval') {
-    return 'Tekrarlı';
+    return t('text.repeating', 'Repeating');
   }
 
   if (value === 'daily') {
-    return 'Her gün';
+    return t('ui.everyDay', 'Every day');
   }
 
   return 'Tek sefer';
@@ -2428,7 +2529,7 @@ function renderActiveAlarm() {
 
   const remainingMs = Math.max(0, activeAlarm.endsAt - Date.now());
   const remainingSeconds = Math.ceil(remainingMs / 1000);
-  const remainingText = `${remainingSeconds} sn sonra kapanır`;
+  const remainingText = tf('text.closesInSeconds', 'Closes in {seconds} s', { seconds: remainingSeconds });
 
   elements.alarmCompact.hidden = false;
   elements.alarmCompactName.textContent = activeAlarm.name;
@@ -2500,7 +2601,7 @@ function renderAlarmList() {
   }
 
   if (!alarms.length) {
-    elements.alarmList.innerHTML = '<div class="tool-empty">Kayıtlı alarm yok.</div>';
+    elements.alarmList.innerHTML = `<div class="tool-empty">${escapeHtml(t('text.noAlarms', 'No saved alarms.'))}</div>`;
     return;
   }
 
@@ -2535,7 +2636,7 @@ function renderPomodoro() {
   }
 
   document.querySelectorAll('[data-pomodoro-toggle]').forEach((button) => {
-    button.textContent = pomodoro.running ? 'Duraklat' : 'Başlat';
+    button.textContent = pomodoro.running ? t('text.pause', 'Pause') : t('ui.start', 'Start');
   });
 }
 
@@ -2566,7 +2667,7 @@ function updatePomodoroTick() {
     pomodoro.mode = pomodoro.mode === 'focus' ? 'break' : 'focus';
     pomodoro.remainingSeconds = pomodoroDurationSeconds(pomodoro.mode);
     pomodoro.running = false;
-    setToast(pomodoro.mode === 'break' ? 'Odak tamamlandı, mola zamanı.' : 'Mola bitti, odak zamanı.');
+    setToast(pomodoro.mode === 'break' ? t('text.focusDoneBreakTime', 'Focus complete, break time.') : t('text.breakDoneFocusTime', 'Break over, focus time.'));
   }
 
   savePomodoro();
@@ -2580,7 +2681,7 @@ function renderNotes() {
   }
 
   if (!notes.length) {
-    elements.notesList.innerHTML = '<div class="tool-empty">Henüz not yok.</div>';
+    elements.notesList.innerHTML = `<div class="tool-empty">${escapeHtml(t('text.noNotes', 'No notes yet.'))}</div>`;
     return;
   }
 
@@ -2601,7 +2702,7 @@ function addAlarm(formData) {
   const nextAt = parsedTime ? nextAtForTime(parsedTime.value, now) : null;
 
   if (!parsedTime || !nextAt) {
-    setToast('Geçerli bir alarm saati seç');
+    setToast(t('text.pickValidAlarmTime', 'Pick a valid alarm time'));
     return false;
   }
 
@@ -2698,7 +2799,7 @@ async function refreshBrightness() {
   elements.brightnessSlider.setAttribute('aria-valuenow', String(level));
   syncBrightnessPresets(level);
   elements.brightnessValue.textContent = available ? `${level}%` : '--%';
-  elements.brightnessMessage.textContent = state?.message || 'Parlaklık durumu okunamadı.';
+  elements.brightnessMessage.textContent = state?.message || t('text.brightnessReadFailed', 'Brightness status could not be read.');
 }
 
 function syncBrightnessPresets(level) {
@@ -2729,9 +2830,9 @@ async function updateBrightness(level) {
     syncBrightnessPresets(nextLevel);
     elements.brightnessValue.textContent = ok ? `${nextLevel}%` : '--%';
     elements.brightnessMessage.textContent = result?.message
-      || (ok ? 'Parlaklık değiştirildi.' : 'Parlaklık değiştirilemedi.');
+      || (ok ? t('text.brightnessChanged', 'Brightness changed.') : t('text.brightnessChangeFailed', 'Brightness could not be changed.'));
   } catch (error) {
-    elements.brightnessMessage.textContent = error.message || 'Parlaklık değiştirilemedi.';
+    elements.brightnessMessage.textContent = error.message || t('text.brightnessChangeFailed', 'Brightness could not be changed.');
   }
 }
 
@@ -2754,9 +2855,9 @@ function renderRamCleaner(snapshot, message) {
 async function refreshRamCleaner() {
   try {
     const snapshot = await api.getRamSnapshot();
-    renderRamCleaner(snapshot, 'Boşaltılabilir çalışma belleklerini temizler.');
+    renderRamCleaner(snapshot, t('ui.ramCleanerHint', 'Clears reclaimable working-set memory.'));
   } catch (error) {
-    renderRamCleaner(null, error.message || 'RAM bilgisi okunamadı.');
+    renderRamCleaner(null, error.message || t('text.ramReadFailed', 'RAM info could not be read.'));
   }
 }
 
@@ -2767,7 +2868,7 @@ async function runRamCleaner() {
   }
   try {
     const result = await api.cleanRam();
-    renderRamCleaner(result?.after || result?.before, result?.message || 'RAM temizleme tamamlandı.');
+    renderRamCleaner(result?.after || result?.before, result?.message || t('text.ramCleanDone', 'RAM cleaning completed.'));
     setToast(result?.message || 'RAM temizlendi.');
     const metrics = await api.getMetrics();
     if (metrics) {
@@ -2793,7 +2894,7 @@ function renderAudioMixer(mixer) {
 
   const sessions = Array.isArray(mixer?.sessions) ? mixer.sessions : [];
   if (!mixer?.available) {
-    elements.audioMixerList.innerHTML = `<div class="tool-empty">${escapeHtml(mixer?.message || 'Ses mikseri kullanılamıyor.')}</div>`;
+    elements.audioMixerList.innerHTML = `<div class="tool-empty">${escapeHtml(mixer?.message || t('text.mixerUnavailable', 'The volume mixer is unavailable.'))}</div>`;
     scheduleAudioMixerRetry();
     return;
   }
@@ -2811,7 +2912,7 @@ function renderAudioMixer(mixer) {
     const peak = Math.max(0, Math.min(100, Math.round((Number(session.peak) || 0) * 100)));
     const status = [
       session.systemSounds ? 'Sistem' : (session.pid ? `PID ${session.pid}` : ''),
-      session.active ? 'Aktif' : 'Boşta',
+      session.active ? t('text.active', 'Active') : t('text.idle', 'Idle'),
       multipleDevices && session.deviceName && !session.defaultDevice ? session.deviceName : ''
     ].filter(Boolean).join(' - ');
 
@@ -2830,7 +2931,7 @@ function renderAudioMixer(mixer) {
             <span class="audio-peak" style="--peak:${peak}%"></span>
           </div>
         </div>
-        <button class="mixer-mute${session.muted ? ' is-muted' : ''}" data-audio-mute="${id}" type="button" title="${session.muted ? 'Sesi aç' : 'Sessize al'}" aria-label="${escapeHtml(name)} sesi" aria-pressed="${session.muted ? 'true' : 'false'}">
+        <button class="mixer-mute${session.muted ? ' is-muted' : ''}" data-audio-mute="${id}" type="button" title="${session.muted ? escapeHtml(t('text.unmute', 'Unmute')) : escapeHtml(t('text.mute', 'Mute'))}" aria-label="${escapeHtml(tf('text.sessionSound', '{name} sound', { name }))}" aria-pressed="${session.muted ? 'true' : 'false'}">
           ${faIconSvg(session.muted ? 'ui-volume-muted' : 'ui-volume')}
         </button>
       </div>
@@ -2853,13 +2954,13 @@ async function refreshAudioMixer({ silent = false } = {}) {
   }
 
   if (!silent) {
-    elements.audioMixerList.innerHTML = '<div class="tool-empty">Ses oturumları okunuyor...</div>';
+    elements.audioMixerList.innerHTML = `<div class="tool-empty">${escapeHtml(t('text.readingAudioSessions', 'Reading audio sessions...'))}</div>`;
   }
   try {
     renderAudioMixer(await api.getAudioMixer());
   } catch (error) {
     const message = String(error?.message || '').replace(/^Error invoking remote method '[^']+':\s*(Error:\s*)?/, '');
-    elements.audioMixerList.innerHTML = `<div class="tool-empty">${escapeHtml(message || 'Ses mikseri okunamadı.')}</div>`;
+    elements.audioMixerList.innerHTML = `<div class="tool-empty">${escapeHtml(message || t('text.mixerReadFailed', 'The volume mixer could not be read.'))}</div>`;
     scheduleAudioMixerRetry();
   }
 }
@@ -2883,14 +2984,14 @@ function renderFocusAssist() {
 
   if (!state) {
     elements.focusState.textContent = 'Durum bilinmiyor';
-    elements.focusDetail.textContent = 'Windows bildirim durumu henüz okunmadı.';
+    elements.focusDetail.textContent = t('text.focusNotReadYet', 'Windows notification status has not been read yet.');
     return;
   }
 
-  elements.focusState.textContent = enabled ? 'Rahatsız etmeyin açık' : 'Bildirimler açık';
+  elements.focusState.textContent = enabled ? t('text.dndOn', 'Do not disturb is on') : t('text.notificationsOn', 'Notifications are on');
   elements.focusDetail.textContent = enabled
-    ? 'Bildirimler sessize alındı. Kapatmak için anahtarı kullan.'
-    : 'Tüm bildirimler gösteriliyor. Sessize almak için anahtarı aç.';
+    ? t('text.dndOnHint', 'Notifications are muted. Use the switch to turn it off.')
+    : t('text.dndOffHint', 'All notifications are shown. Turn on the switch to mute.');
 }
 
 const AVATAR_HUES = [210, 185, 160, 140, 95, 40, 25, 8];
@@ -2934,7 +3035,7 @@ function renderNotificationCenter() {
   }
 
   if (!notificationCenterItems.length) {
-    elements.notificationCenterList.innerHTML = '<div class="tool-empty">Henüz bildirim yok.</div>';
+    elements.notificationCenterList.innerHTML = `<div class="tool-empty">${escapeHtml(t('text.noNotifications', 'No notifications yet.'))}</div>`;
     return;
   }
 
@@ -2954,7 +3055,7 @@ function renderNotificationCenter() {
           <strong>${escapeHtml(notification.title || notification.app || 'Bildirim')}</strong>
           <span class="notification-message">${escapeHtml(notification.message || '')}</span>
         </div>
-        <button class="notification-dismiss" type="button" data-notification-dismiss="${escapeHtml(id)}" title="Kaldır" aria-label="Bildirimi kaldır">
+        <button class="notification-dismiss" type="button" data-notification-dismiss="${escapeHtml(id)}" title="${escapeHtml(t('text.remove', 'Remove'))}" aria-label="${escapeHtml(t('text.removeNotification', 'Remove notification'))}">
           ${faIconSvg('ui-xmark')}
         </button>
       </article>
@@ -2996,11 +3097,11 @@ function renderCalendar() {
 
   elements.calendarPanel.innerHTML = `
     <div class="calendar-heading">
-      <strong>${TURKISH_MONTHS[month]} ${year}</strong>
-      <span>${TURKISH_WEEKDAYS[now.getDay()]}, ${pad2(today)}.${pad2(month + 1)}.${year}</span>
+      <strong>${monthNames()[month]} ${year}</strong>
+      <span>${weekdayNames()[now.getDay()]}, ${pad2(today)}.${pad2(month + 1)}.${year}</span>
     </div>
     <div class="calendar-weekdays">
-      <span>Pzt</span><span>Sal</span><span>Çar</span><span>Per</span><span>Cum</span><span>Cmt</span><span>Paz</span>
+      ${weekdayShortNames().map((day) => `<span>${day}</span>`).join('')}
     </div>
     <div class="calendar-grid">${cells.join('')}</div>
   `;
@@ -3015,13 +3116,13 @@ function renderBatteryDetail() {
   elements.batteryDetailPanel.innerHTML = `
     <div class="detail-hero">
       <strong>${escapeHtml(battery?.label || 'Bilinmiyor')}</strong>
-      <span>${escapeHtml(battery?.detail || 'Güç durumu okunamadı.')}</span>
+      <span>${escapeHtml(battery?.detail || t('text.powerStatusFailed', 'Power status could not be read.'))}</span>
     </div>
     <div class="detail-grid">
       <span>Mod</span><strong>${battery?.enabled ? 'Tasarruf' : 'Standart'}</strong>
-      <span>Kaynak</span><strong>${escapeHtml(battery?.detail?.startsWith('Plan:') ? 'Güç planı' : 'Windows')}</strong>
+      <span>${escapeHtml(t('text.source', 'Source'))}</span><strong>${escapeHtml(battery?.detail?.startsWith('Plan:') ? t('text.powerPlan', 'Power plan') : 'Windows')}</strong>
     </div>
-    <button class="primary-action" type="button" data-battery-toggle>Değiştir</button>
+    <button class="primary-action" type="button" data-battery-toggle>${escapeHtml(t('ui.change', 'Change'))}</button>
   `;
 }
 
@@ -3037,7 +3138,7 @@ function renderWeather() {
   }
 
   if (!weatherState.ok) {
-    elements.weatherSummary.innerHTML = `<div class="tool-empty">${escapeHtml(weatherState.message || 'Hava durumu alınamadı.')}</div>`;
+    elements.weatherSummary.innerHTML = `<div class="tool-empty">${escapeHtml(weatherState.message || t('text.weatherFailed', 'Weather could not be loaded.'))}</div>`;
     elements.weatherForecast.innerHTML = '';
     return;
   }
@@ -3047,7 +3148,7 @@ function renderWeather() {
       <strong>${weatherState.temperature}°</strong>
       <div>
         <span>${escapeHtml(weatherState.city)} ${escapeHtml(weatherState.country || '')}</span>
-        <small>${escapeHtml(weatherState.label)} · Hissedilen ${weatherState.feelsLike}° · Nem %${weatherState.humidity} · Rüzgar ${weatherState.wind} km/s</small>
+        <small>${escapeHtml(weatherState.label)} · ${escapeHtml(tf('text.weatherDetails', 'Feels like {feelsLike}° · Humidity {humidity}% · Wind {wind} km/h', { feelsLike: weatherState.feelsLike, humidity: weatherState.humidity, wind: weatherState.wind }))}</small>
       </div>
     </div>
   `;
@@ -3082,7 +3183,7 @@ async function refreshWeather() {
   } catch (error) {
     weatherState = {
       ok: false,
-      message: error.message || 'Hava durumu alınamadı.'
+      message: error.message || t('text.weatherFailed', 'Weather could not be loaded.')
     };
   }
   renderWeather();
@@ -3095,7 +3196,7 @@ async function openExternalApp(appId) {
   }
 
   const result = await api.openExternalApp(app.launchTarget);
-  setToast(result?.message || (result?.ok ? `${app.name} açıldı` : `${app.name} açılamadı`));
+  setToast(result?.message || (result?.ok ? tf('text.appOpened', '{name} opened', { name: app.name }) : tf('text.appOpenFailed', '{name} could not be opened', { name: app.name })));
 }
 
 async function updateIntegration(appId, patch) {
@@ -3127,9 +3228,9 @@ async function toggleIntegrationConnection(appId) {
     if (result?.settings) {
       applySettings(result.settings);
     }
-    setToast(result?.message || `${app.name} bağlantısı kapatıldı.`);
+    setToast(result?.message || tf('text.appDisconnected', '{name} disconnected.', { name: app.name }));
   } catch (error) {
-    setToast(error.message || `${app.name} bağlantısı kapatılamadı.`);
+    setToast(error.message || tf('text.appDisconnectFailed', '{name} could not be disconnected.', { name: app.name }));
   }
 }
 
@@ -3150,14 +3251,14 @@ function renderAppInfo(info) {
   lastAppInfo = info || null;
   const fallbackName = 'Windows Notch Overlay';
   const fallbackVersion = '0.1.1';
-  const fallbackDescription = 'Windows için dinamik çentik overlay; hızlı kontroller, sistem durumları, medya, alarm ve arama araçlarını tek panelde toplar.';
+  const fallbackDescription = t('text.appDescription', 'Dynamic notch overlay for Windows; brings quick controls, system states, media, alarms and search tools together in one panel.');
 
   if (elements.appName) {
     elements.appName.textContent = info?.name || fallbackName;
   }
 
   if (elements.appVersion) {
-    elements.appVersion.textContent = `Sürüm ${info?.version || fallbackVersion}`;
+    elements.appVersion.textContent = tf('text.versionLabel', 'Version {version}', { version: info?.version || fallbackVersion });
   }
 
   if (elements.appDescription) {
@@ -3165,7 +3266,7 @@ function renderAppInfo(info) {
   }
 
   if (elements.appVersionStat) {
-    elements.appVersionStat.textContent = `Sürüm ${info?.version || fallbackVersion}`;
+    elements.appVersionStat.textContent = tf('text.versionLabel', 'Version {version}', { version: info?.version || fallbackVersion });
   }
 
   if (elements.appRepository) {
@@ -3178,7 +3279,7 @@ function renderUpdateStatus(status) {
     return;
   }
 
-  const message = status?.message || 'Henüz kontrol edilmedi.';
+  const message = status?.message || t('text.notCheckedYet', 'Not checked yet.');
   elements.updateStatus.textContent = message;
   elements.updateStatus.dataset.status = status?.status || 'idle';
 
@@ -3192,7 +3293,7 @@ function renderUpdateStatus(status) {
 }
 
 async function checkForUpdates(manual = true) {
-  renderUpdateStatus({ status: 'checking', message: 'Güncelleme kontrol ediliyor...' });
+  renderUpdateStatus({ status: 'checking', message: t('text.checkingUpdates', 'Checking for updates...') });
   const result = await api.checkForUpdates({ manual });
   renderUpdateStatus(result);
   if (manual && result?.message) {
@@ -3224,7 +3325,7 @@ function openToolView(viewName) {
 
   if (viewName === 'alarm') {
     elements.toolTitle.textContent = 'Alarm';
-    elements.toolSubtitle.textContent = 'İsim, saat ve tekrar';
+    elements.toolSubtitle.textContent = t('text.toolAlarmSubtitle', 'Name, time and repeat');
     setDefaultAlarmTime(true);
     renderAlarmList();
     setTimeout(() => elements.alarmName.focus(), 80);
@@ -3233,45 +3334,45 @@ function openToolView(viewName) {
 
   if (viewName === 'search') {
     elements.toolTitle.textContent = 'Arama';
-    elements.toolSubtitle.textContent = 'Varsayılan tarayıcı';
+    elements.toolSubtitle.textContent = t('text.toolSearchSubtitle', 'Default browser');
     setTimeout(() => elements.searchInput.focus(), 80);
     return;
   }
 
   if (viewName === 'pomodoro') {
     elements.toolTitle.textContent = 'Pomodoro';
-    elements.toolSubtitle.textContent = 'Odak ve mola sayacı';
+    elements.toolSubtitle.textContent = t('text.toolPomodoroSubtitle', 'Focus and break timer');
     renderPomodoro();
     return;
   }
 
   if (viewName === 'notes') {
     elements.toolTitle.textContent = 'Notlar';
-    elements.toolSubtitle.textContent = 'Kısa not defteri';
+    elements.toolSubtitle.textContent = t('text.toolNotesSubtitle', 'Short notebook');
     renderNotes();
     setTimeout(() => elements.noteInput?.focus(), 80);
     return;
   }
 
   if (viewName === 'brightness') {
-    elements.toolTitle.textContent = t('tools.brightness', 'Parlaklık');
-    elements.toolSubtitle.textContent = 'Donanım veya yazılımsal karartma';
+    elements.toolTitle.textContent = t('tools.brightness', 'Brightness');
+    elements.toolSubtitle.textContent = t('text.toolBrightnessSubtitle', 'Hardware or software dimming');
     refreshBrightness().catch(() => {
-      elements.brightnessMessage.textContent = 'Parlaklık durumu okunamadı.';
+      elements.brightnessMessage.textContent = t('text.brightnessReadFailed', 'Brightness status could not be read.');
     });
     return;
   }
 
   if (viewName === 'ramCleaner') {
     elements.toolTitle.textContent = t('tools.ramCleaner', 'RAM temizleyici');
-    elements.toolSubtitle.textContent = 'Çalışma belleğini boşalt';
+    elements.toolSubtitle.textContent = t('text.toolRamSubtitle', 'Free up working memory');
     refreshRamCleaner().catch(() => {});
     return;
   }
 
   if (viewName === 'volumeMixer') {
     elements.toolTitle.textContent = 'Ses mikseri';
-    elements.toolSubtitle.textContent = 'Uygulama bazlı ses';
+    elements.toolSubtitle.textContent = t('text.toolMixerSubtitle', 'Per-app volume');
     if (elements.toolHeaderAction) {
       elements.toolHeaderAction.hidden = false;
       elements.toolHeaderAction.dataset.toolHeaderAction = 'refreshAudioMixer';
@@ -3281,7 +3382,7 @@ function openToolView(viewName) {
   }
 
   if (viewName === 'focusAssist') {
-    elements.toolTitle.textContent = 'Odaklanma yardımı';
+    elements.toolTitle.textContent = t('menu.focus-assist', 'Focus assist');
     elements.toolSubtitle.textContent = 'Windows bildirim durumu';
     renderFocusAssist();
     refreshControls();
@@ -3297,28 +3398,28 @@ function openToolView(viewName) {
 
   if (viewName === 'calendar') {
     elements.toolTitle.textContent = 'Takvim';
-    elements.toolSubtitle.textContent = 'Bugün ve ay görünümü';
+    elements.toolSubtitle.textContent = t('text.toolCalendarSubtitle', 'Today and month view');
     renderCalendar();
     return;
   }
 
   if (viewName === 'weather') {
     elements.toolTitle.textContent = 'Hava durumu';
-    elements.toolSubtitle.textContent = 'Şehir bazlı kısa tahmin';
+    elements.toolSubtitle.textContent = t('text.toolWeatherSubtitle', 'Short forecast by city');
     refreshWeather();
     return;
   }
 
   if (viewName === 'batteryDetail') {
-    elements.toolTitle.textContent = 'Pil detayı';
-    elements.toolSubtitle.textContent = 'Güç tasarrufu ve plan durumu';
+    elements.toolTitle.textContent = t('menu.battery-detail', 'Battery detail');
+    elements.toolSubtitle.textContent = t('text.toolBatterySubtitle', 'Power saving and plan status');
     renderBatteryDetail();
     refreshControls();
     return;
   }
 
   elements.toolTitle.textContent = t('tools.externalApps', 'Harici Uygulamalar');
-  elements.toolSubtitle.textContent = t('tools.externalSubtitle', 'Yerleşik servisler ve hızlı hedefler');
+  elements.toolSubtitle.textContent = t('tools.externalSubtitle', 'Built-in services and quick targets');
   renderExternalApps();
 }
 
@@ -3346,6 +3447,7 @@ function resetOverlayUiState() {
     view.hidden = true;
   });
   elements.notch.classList.remove('is-expanded', 'is-settings', 'is-tool', 'is-collapsing', 'is-media', 'is-alarm', 'is-video');
+  exitDockedUi();
   setMediaMode(false);
   setAlarmMode(false);
 }
@@ -3357,15 +3459,15 @@ function showSettingsSection(sectionName) {
     elements.settingsSearchInput.value = '';
   }
   const titleMap = {
-    general: t('settings.general', 'Genel'),
-    content: t('settings.content', 'İndirmeler'),
-    theme: t('settings.theme', 'Tema Ayarları'),
-    quick: t('settings.quick', 'Hızlı menüler'),
-    external: t('settings.external', 'Harici Uygulamalar'),
-    privacy: t('settings.privacy', 'Gizlilik'),
-    system: t('settings.system', 'Sistem'),
-    about: t('settings.about', 'Hakkında'),
-    'theme-custom': 'Tema Özelleştir'
+    general: t('settings.general', 'General'),
+    content: t('settings.content', 'Downloads'),
+    theme: t('settings.theme', 'Theme'),
+    quick: t('settings.quick', 'Quick menus'),
+    external: t('settings.external', 'External'),
+    privacy: t('settings.privacy', 'Privacy'),
+    system: t('settings.system', 'System'),
+    about: t('settings.about', 'About'),
+    'theme-custom': t('ui.customizeTheme', 'Customize theme')
   };
 
   document.querySelectorAll('.settings-nav[data-settings-section]').forEach((button) => {
@@ -3409,12 +3511,12 @@ function filterSettingsSearch() {
       panel.classList.toggle('is-visible', panel.dataset.sectionPanel === activeSettingsSection);
     });
     elements.settingsHeading.textContent = activeSettingsSection === 'theme-custom'
-      ? 'Tema Özelleştir'
+      ? t('ui.customizeTheme', 'Customize theme')
       : (document.querySelector(`.settings-nav[data-settings-section="${activeSettingsSection}"] .settings-nav-label`)?.textContent || 'Ayarlar');
     return;
   }
 
-  elements.settingsHeading.textContent = 'Arama sonuçları';
+  elements.settingsHeading.textContent = t('text.searchResults', 'Search results');
 }
 
 function openSettingsView() {
@@ -3467,8 +3569,60 @@ function enterStandaloneSettingsWindow() {
   showSettingsSection('general');
 }
 
+function renderDockedStrip() {
+  if (!elements.dockedStrip) {
+    return;
+  }
+
+  const media = lastMediaState;
+  const hasMedia = Boolean(media?.available && (media.title || media.artist));
+  elements.dockedStrip.classList.toggle('has-media', hasMedia);
+  elements.dockedStrip.classList.toggle('is-playing', hasMedia && media.status === 'playing');
+
+  if (hasMedia) {
+    elements.dockedTitle.textContent = [media.title, media.artist].filter(Boolean).join(' - ');
+    elements.dockedTitle.hidden = false;
+    elements.dockedClock.hidden = true;
+    return;
+  }
+
+  const now = new Date();
+  elements.dockedTitle.textContent = '';
+  elements.dockedTitle.hidden = true;
+  elements.dockedClock.hidden = false;
+  elements.dockedClock.textContent = appSettings.appearance.compactSeconds === false
+    ? `${pad2(now.getHours())}:${pad2(now.getMinutes())}`
+    : `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
+}
+
+function exitDockedUi() {
+  if (elements.dockedStrip) {
+    elements.dockedStrip.hidden = true;
+  }
+  elements.notch.classList.remove('is-docked');
+}
+
 function syncOverlayMode(mode) {
   overlayModeState = mode;
+  if (mode === 'docked') {
+    isSettingsOpen = false;
+    isToolOpen = false;
+    activeToolView = '';
+    mediaMenuOverride = false;
+    elements.toolPanel.hidden = true;
+    elements.settingsPanel.hidden = true;
+    if (elements.dockedStrip) {
+      elements.dockedStrip.hidden = false;
+    }
+    elements.notch.classList.add('is-docked');
+    elements.notch.classList.remove('is-expanded', 'is-settings', 'is-tool', 'is-collapsing');
+    setMediaMode(false);
+    setAlarmMode(false);
+    renderDockedStrip();
+    return;
+  }
+
+  exitDockedUi();
   if (mode === 'collapsed') {
     resetStripPointer();
   }
@@ -3552,7 +3706,7 @@ async function runQuickAction(action) {
 
 function confirmPrivacyAction(action) {
   if (action === 'camera') {
-    return window.confirm('Kamera gizlilik izni değiştirilecek. Devam edilsin mi?');
+    return window.confirm(t('text.cameraPermissionConfirm', 'The camera privacy permission will be changed. Continue?'));
   }
 
   return true;
@@ -3564,7 +3718,7 @@ async function runMenuButton(button) {
   }
 
   if (button.classList.contains('is-disabled')) {
-    setToast('Bu özellik bu cihazda desteklenmiyor');
+    setToast(t('text.featureUnsupported', 'This feature is not supported on this device'));
     return;
   }
 
@@ -3630,13 +3784,13 @@ async function runMenuButton(button) {
   }
 
   if (!confirmPrivacyAction(action)) {
-    setToast('İşlem iptal edildi');
+    setToast(t('text.actionCancelled', 'Action cancelled'));
     return;
   }
 
   button.classList.add('is-busy');
   try {
-    setToast('Çalıştırılıyor...');
+    setToast(t('text.working', 'Working...'));
     await runQuickAction(action);
   } finally {
     button.classList.remove('is-busy');
@@ -3666,7 +3820,7 @@ function startMenuReorder() {
   elements.menuPages.classList.remove('is-dragging');
   elements.menuPages.classList.add('is-reordering');
   dragState.actionButton.classList.add('is-reordering');
-  setToast('Sürükleyip yeni konuma bırak');
+  setToast(t('text.dragToReposition', 'Drag and drop at the new position'));
 }
 
 function clearDropTargets() {
@@ -3755,7 +3909,7 @@ async function saveMenuReorder(draggedAction, targetIndex) {
     }
   });
   applySettings(settings);
-  setToast('Menü sırası kaydedildi');
+  setToast(t('text.menuOrderSaved', 'Menu order saved'));
 }
 
 function finishMenuPointerInteraction() {
@@ -3855,7 +4009,7 @@ function bindCarouselEvents() {
       try {
         await saveMenuReorder(draggedAction, targetIndex);
       } catch (error) {
-        setToast(error.message || 'Menü sırası kaydedilemedi');
+        setToast(error.message || t('text.menuOrderSaveFailed', 'Menu order could not be saved'));
       }
       return;
     }
@@ -3879,7 +4033,7 @@ function bindCarouselEvents() {
       try {
         await runMenuButton(actionButton);
       } catch (error) {
-        setToast(error.message || 'Menü komutu çalışmadı');
+        setToast(error.message || t('text.menuCommandFailed', 'Menu command failed'));
       }
     }
   });
@@ -4095,9 +4249,16 @@ function bindEvents() {
       try {
         await api.media(button.dataset.media);
       } catch (error) {
-        setToast(error.message || 'Medya komutu çalışmadı');
+        setToast(error.message || t('text.mediaCommandFailed', 'Media command failed'));
       }
     });
+  });
+
+  elements.dockedStrip?.addEventListener('click', (event) => {
+    if (event.target.closest('[data-media]')) {
+      return;
+    }
+    api.showControls();
   });
 
   elements.menuPages.addEventListener('click', async (event) => {
@@ -4114,7 +4275,7 @@ function bindEvents() {
     try {
       await runMenuButton(button);
     } catch (error) {
-      setToast(error.message || 'Menü komutu çalışmadı');
+      setToast(error.message || t('text.menuCommandFailed', 'Menu command failed'));
     }
   });
 
@@ -4261,7 +4422,7 @@ function bindEvents() {
         setToast(result.message);
       }
     } catch (error) {
-      setToast(error.message || 'Arama açılamadı');
+      setToast(error.message || t('text.searchOpenFailed', 'Search could not be opened'));
     }
   });
 
@@ -4280,7 +4441,7 @@ function bindEvents() {
       try {
         await updateBrightness(button.dataset.brightnessPreset);
       } catch (error) {
-        setToast(error.message || 'Parlaklık değiştirilemedi');
+        setToast(error.message || t('text.brightnessChangeFailed', 'Brightness could not be changed.'));
       }
     });
   });
@@ -4289,7 +4450,7 @@ function bindEvents() {
     try {
       await updateBrightness(elements.brightnessSlider.value);
     } catch (error) {
-      setToast(error.message || 'Parlaklık değiştirilemedi');
+      setToast(error.message || t('text.brightnessChangeFailed', 'Brightness could not be changed.'));
     }
   });
 
@@ -4327,7 +4488,7 @@ function bindEvents() {
           setToast(result.message);
         }
       } catch (error) {
-        setToast(error.message || 'Ses seviyesi değiştirilemedi');
+        setToast(error.message || t('text.volumeChangeFailed', 'Volume could not be changed'));
       }
     });
 
@@ -4347,7 +4508,7 @@ function bindEvents() {
           setToast(result.message);
         }
       } catch (error) {
-        setToast(error.message || 'Ses oturumu değiştirilemedi');
+        setToast(error.message || t('text.sessionChangeFailed', 'Audio session could not be changed'));
       }
     });
   }
@@ -4363,7 +4524,7 @@ function bindEvents() {
       await runQuickAction('focus-assist');
       renderFocusAssist();
     } catch (error) {
-      setToast(error.message || 'Odaklanma yardımı değiştirilemedi');
+      setToast(error.message || t('text.focusAssistChangeFailed', 'Focus assist could not be changed'));
     }
   });
 
@@ -4371,7 +4532,7 @@ function bindEvents() {
     try {
       await runQuickAction('focus-settings');
     } catch (error) {
-      setToast(error.message || 'Odaklanma ayarları açılamadı');
+      setToast(error.message || t('text.focusSettingsOpenFailed', 'Focus settings could not be opened'));
     }
   });
 
@@ -4391,7 +4552,7 @@ function bindEvents() {
       await runQuickAction('battery');
       renderBatteryDetail();
     } catch (error) {
-      setToast(error.message || 'Güç tasarrufu değiştirilemedi');
+      setToast(error.message || t('text.powerSavingChangeFailed', 'Power saving could not be changed'));
     }
   });
 
@@ -4442,10 +4603,10 @@ function bindEvents() {
         if (result?.settings) {
           applySettings(result.settings);
         }
-        setToast(result?.message || 'Bağlantı kesildi.');
+        setToast(result?.message || t('text.disconnected', 'Disconnected.'));
         renderIntegrationModalBody(appId);
       } catch (error) {
-        setToast(error.message || 'Bağlantı kesilemedi.');
+        setToast(error.message || t('text.disconnectFailed', 'Could not disconnect.'));
       }
       return;
     }
@@ -4467,15 +4628,15 @@ function bindEvents() {
     const appId = form.dataset.integrationAuthForm;
     const token = form.querySelector('[data-integration-token]')?.value || '';
     try {
-      setToast('Hesap bağlantısı kontrol ediliyor...');
+      setToast(t('text.checkingAccountLink', 'Checking account connection...'));
       const result = await api.connectIntegration(appId, { token });
       if (result?.settings) {
         applySettings(result.settings);
       }
-      setToast(result?.message || 'Hesap bağlandı.');
+      setToast(result?.message || t('text.accountLinked', 'Account connected.'));
       renderIntegrationModalBody(appId);
     } catch (error) {
-      setToast(error.message || 'Hesap bağlanamadı.');
+      setToast(error.message || t('text.accountLinkFailed', 'Account could not be connected.'));
     }
   });
 
@@ -4591,6 +4752,20 @@ function bindEvents() {
         elements.notch.style.setProperty('--compact-idle-opacity', `${value}%`);
         elements.notch.style.setProperty('--compact-idle-text-opacity', String(value / 100));
       }
+
+      if (path === 'appearance.dockWidth' || path === 'appearance.dockHeight' || path === 'appearance.dockRadius') {
+        const normalize = path === 'appearance.dockWidth'
+          ? normalizeDockWidth
+          : path === 'appearance.dockHeight' ? normalizeDockHeight : normalizeDockRadius;
+        const value = normalize(range.value);
+        const output = document.getElementById(range.id.replace(/Range$/, 'Value'));
+        if (output) {
+          output.textContent = String(value);
+        }
+        if (path === 'appearance.dockRadius') {
+          elements.notch.style.setProperty('--dock-radius', `${value}px`);
+        }
+      }
     };
 
     range.addEventListener('input', syncPreview);
@@ -4608,11 +4783,17 @@ function bindEvents() {
           value = normalizeCompactHeight(range.value);
         } else if (path === 'appearance.compactIdleOpacity') {
           value = normalizeCompactIdleOpacity(range.value);
+        } else if (path === 'appearance.dockWidth') {
+          value = normalizeDockWidth(range.value);
+        } else if (path === 'appearance.dockHeight') {
+          value = normalizeDockHeight(range.value);
+        } else if (path === 'appearance.dockRadius') {
+          value = normalizeDockRadius(range.value);
         } else {
           return;
         }
 
-        const settings = path === 'appearance.compactIdleOpacity'
+        const settings = path === 'appearance.compactIdleOpacity' || path.startsWith('appearance.dock')
           ? await api.updateSettings(makePatch(path, value))
           : await api.updateSettings({
             appearance: {
@@ -4624,7 +4805,7 @@ function bindEvents() {
           });
         applySettings(settings);
       } catch (error) {
-        setToast(error.message || 'Görünüm ayarı kaydedilemedi');
+        setToast(error.message || t('text.appearanceSaveFailed', 'Appearance setting could not be saved'));
       }
     });
   });
@@ -4633,7 +4814,7 @@ function bindEvents() {
     try {
       await updateSetting('content.primaryWidget', elements.primaryWidgetSelect.value);
     } catch (error) {
-      setToast(error.message || 'İçerik ayarı kaydedilemedi');
+      setToast(error.message || t('text.contentSaveFailed', 'Content setting could not be saved'));
     }
   });
 
@@ -4644,13 +4825,13 @@ function bindEvents() {
       const settings = await api.updateSettings({
         system: {
           microphoneDeviceId: elements.microphoneSelect.value,
-          microphoneDeviceLabel: isDefault ? '' : String(selectedOption?.textContent || '').replace(/ \(devre dışı\)$/i, ''),
+          microphoneDeviceLabel: isDefault ? '' : String(selectedOption?.textContent || '').replace(/ \((devre dışı|disabled)\)$/i, ''),
           microphoneEndpointId: ''
         }
       });
       applySettings(settings);
     } catch (error) {
-      setToast(error.message || 'Mikrofon seçimi kaydedilemedi');
+      setToast(error.message || t('text.microphoneSaveFailed', 'Microphone selection could not be saved'));
     }
   });
 
@@ -4658,16 +4839,16 @@ function bindEvents() {
     try {
       await updateSetting('system.cameraDeviceId', elements.cameraSelect.value);
     } catch (error) {
-      setToast(error.message || 'Kamera seçimi kaydedilemedi');
+      setToast(error.message || t('text.cameraSaveFailed', 'Camera selection could not be saved'));
     }
   });
 
   document.querySelector('[data-refresh-devices]')?.addEventListener('click', async () => {
     try {
       await refreshMediaDevices({ requestLabels: true });
-      setToast('Aygıtlar yenilendi');
+      setToast(t('text.devicesRefreshed', 'Devices refreshed'));
     } catch (error) {
-      setToast(error.message || 'Aygıtlar yenilenemedi');
+      setToast(error.message || t('text.devicesRefreshFailed', 'Devices could not be refreshed'));
     }
   });
 
@@ -4676,7 +4857,7 @@ function bindEvents() {
       try {
         await saveScreenVideoSettings();
       } catch (error) {
-        setToast(error.message || 'Video ayarı kaydedilemedi');
+        setToast(error.message || t('text.videoSaveFailed', 'Video setting could not be saved'));
       }
     });
   });
@@ -4693,7 +4874,7 @@ function bindEvents() {
 
   document.querySelector('[data-close-video-stage]')?.addEventListener('click', () => {
     closeInlineVideoStage();
-    setToast('Video kapatıldı');
+    setToast(t('text.videoClosed', 'Video closed'));
   });
 
   document.querySelectorAll('[data-custom-color]').forEach((input) => {
@@ -4763,7 +4944,7 @@ function bindEvents() {
         applySettings(settings);
         showSettingsSection('theme-custom');
       } catch (error) {
-        setToast(error.message || 'Tema açılmadı');
+        setToast(error.message || t('text.themeOpenFailed', 'Theme could not be opened'));
       }
       return;
     }
@@ -4795,7 +4976,7 @@ function bindEvents() {
       try {
         await toggleFeature(featureToggle.dataset.featureToggle);
       } catch (error) {
-        setToast(error.message || 'Özellik ayarı kaydedilemedi');
+        setToast(error.message || t('text.featureSaveFailed', 'Feature setting could not be saved'));
       }
       return;
     }
@@ -4805,7 +4986,7 @@ function bindEvents() {
       try {
         await checkForUpdates(true);
       } catch (error) {
-        renderUpdateStatus({ status: 'error', message: error.message || 'Güncelleme kontrol edilemedi.' });
+        renderUpdateStatus({ status: 'error', message: error.message || t('text.updateCheckFailed', 'Update check failed.') });
       }
       return;
     }
@@ -4819,7 +5000,7 @@ function bindEvents() {
           setToast(result.message);
         }
       } catch (error) {
-        setToast(error.message || 'Güncelleme bağlantısı açılamadı');
+        setToast(error.message || t('text.updateLinkFailed', 'The update link could not be opened'));
       }
       return;
     }
@@ -4829,7 +5010,7 @@ function bindEvents() {
       try {
         await runQuickAction(actionButton.dataset.action);
       } catch (error) {
-        setToast(error.message || 'Komut çalışmadı');
+        setToast(error.message || t('text.commandFailed', 'Command failed'));
       }
       return;
     }
@@ -4845,11 +5026,11 @@ function bindEvents() {
       };
       const target = targets[aboutLink.dataset.aboutLink];
       if (!target) {
-        setToast('Bağlantı bulunamadı.');
+        setToast(t('text.linkNotFound', 'Link not found.'));
         return;
       }
       const result = await api.openExternalApp(target);
-      setToast(result?.message || 'Bağlantı açıldı');
+      setToast(result?.message || t('text.linkOpened', 'Link opened'));
       return;
     }
 
@@ -4857,9 +5038,9 @@ function bindEvents() {
     if (aboutAction?.dataset.aboutAction === 'clear-cache') {
       try {
         const result = await api.clearAppCache();
-        setToast(result?.message || 'Önbellek temizlendi.');
+        setToast(result?.message || t('text.cacheCleared', 'Cache cleared.'));
       } catch (error) {
-        setToast(error.message || 'Önbellek temizlenemedi.');
+        setToast(error.message || t('text.cacheClearFailed', 'Cache could not be cleared.'));
       }
       return;
     }

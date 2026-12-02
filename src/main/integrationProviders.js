@@ -1,3 +1,4 @@
+const { tr } = require('./localize');
 const https = require('node:https');
 const { loadSettings, updateSettings } = require('./appSettings');
 const {
@@ -27,7 +28,7 @@ function requestJson(url, options = {}) {
       response.on('data', (chunk) => {
         responseBytes += Buffer.byteLength(chunk, 'utf8');
         if (responseBytes > MAX_RESPONSE_BYTES) {
-          request.destroy(new Error('Entegrasyon yanıtı çok büyük.'));
+          request.destroy(new Error(tr('main.integrationResponseTooLarge', 'Entegrasyon yanıtı çok büyük.')));
           return;
         }
         raw += chunk;
@@ -54,7 +55,7 @@ function requestJson(url, options = {}) {
     });
 
     request.on('timeout', () => {
-      request.destroy(new Error('Bağlantı zaman aşımına uğradı.'));
+      request.destroy(new Error(tr('main.connectionTimeout', 'Bağlantı zaman aşımına uğradı.')));
     });
     request.on('error', reject);
     request.end();
@@ -131,13 +132,13 @@ async function connectIntegration(appId, credentials = {}) {
   if (appId !== 'github') {
     return {
       ok: false,
-      message: 'Bu sağlayıcı için OAuth uygulama bilgileri gerekli.'
+      message: tr('main.oauthInfoRequired', 'Bu sağlayıcı için OAuth uygulama bilgileri gerekli.')
     };
   }
 
   const token = String(credentials?.token || '').trim();
   if (!token || token.length > 512) {
-    return { ok: false, message: 'GitHub token boş veya geçersiz uzunlukta.' };
+    return { ok: false, message: tr('main.githubTokenInvalid', 'GitHub token boş veya geçersiz uzunlukta.') };
   }
 
   const account = await verifyGitHubToken(token);
@@ -157,7 +158,7 @@ async function connectIntegration(appId, credentials = {}) {
     appId,
     account: account.login,
     settings,
-    message: `${account.login} GitHub bildirimleri bağlandı.`
+    message: tr('main.githubNotificationsConnected', '{account} GitHub bildirimleri bağlandı.', { account: account.login })
   };
 }
 
@@ -177,7 +178,7 @@ async function disconnectIntegration(appId) {
     ok: true,
     appId,
     settings,
-    message: 'Bağlantı kesildi.'
+    message: tr('main.disconnected', 'Bağlantı kesildi.')
   };
 }
 

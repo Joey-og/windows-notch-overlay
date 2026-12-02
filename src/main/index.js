@@ -17,7 +17,9 @@ const {
 } = require('electron');
 
 const { getSystemSnapshot } = require('./systemMetrics');
-const { getActiveWindowInfo, getProcessPath, isPrimaryMouseButtonDown } = require('./win32');
+const { getActiveWindowInfo, getForegroundWindowHandle, getProcessPath, isPrimaryMouseButtonDown } = require('./win32');
+const { createChromeDockMonitor, queryChromeDock } = require('./chromeDock');
+const localize = require('./localize');
 const { addSessionIcons, createExecutableIconReader } = require('./appIcons');
 const { nextGameState } = require('./gameMode');
 const { getCurrentMedia, sendMediaCommand } = require('./media');
@@ -134,6 +136,12 @@ let brightnessHardwareReadPromise = null;
 let brightnessHardwareOperation = Promise.resolve();
 let overlayMode = 'collapsed';
 let collapsedBounds = { ...COLLAPSED_BOUNDS };
+let latestSettingsSnapshot = null;
+let chromeDockMonitor = null;
+let chromeDockTimer = null;
+let currentDockBounds = null;
+let dockReturnMode = 'collapsed';
+let boundsAnimation = null;
 let currentNotchStyle = 'attached';
 let microphoneMutedByApp = false;
 let notificationAccessRequested = false;
@@ -304,7 +312,7 @@ function isAllowedExternalTarget(value) {
 function requestJson(url, timeoutMs = 10000, redirectCount = 0) {
   return new Promise((resolve, reject) => {
     if (!isAllowedUpdateJsonUrl(url)) {
-      reject(new Error('Güncelleme sunucusu izin verilen listede değil.'));
+      reject(new Error(localize.tr('main.updateServerNotAllowed', 'Güncelleme sunucusu izin verilen listede değil.')));
       return;
     }
 
@@ -320,7 +328,7 @@ function requestJson(url, timeoutMs = 10000, redirectCount = 0) {
         const nextUrl = new URL(redirect, url).toString();
         if (!isAllowedUpdateJsonUrl(nextUrl)) {
           response.resume();
-          reject(new Error('Güncelleme isteği izin verilmeyen bir sunucuya yönlendirildi.'));
+          reject(new Error(localize.tr('main.updateRedirectNotAllowed', 'Güncelleme isteği izin verilmeyen bir sunucuya yönlendirildi.')));
           return;
         }
         response.resume();
@@ -330,7 +338,7 @@ function requestJson(url, timeoutMs = 10000, redirectCount = 0) {
 
       if (response.statusCode < 200 || response.statusCode >= 300) {
         response.resume();
-        reject(new Error(`GitHub yanıtı başarısız: HTTP ${response.statusCode}`));
+        reject(new Error(localize.tr('main.githubResponseFailed', 'GitHub yanıtı başarısız: HTTP {status}', { status: response.statusCode })));
         return;
       }
 
@@ -339,19 +347,19 @@ function requestJson(url, timeoutMs = 10000, redirectCount = 0) {
       response.on('data', (chunk) => {
         body += chunk;
         if (body.length > 1024 * 1024) {
-          request.destroy(new Error('GitHub yanıtı çok büyük.'));
+          request.destroy(new Error(localize.tr('main.githubResponseTooLarge', 'GitHub yanıtı çok büyük.')));
         }
       });
       response.on('end', () => {
         try {
           resolve(JSON.parse(body));
         } catch {
-          reject(new Error('GitHub yanıtı okunamadı.'));
+          reject(new Error(localize.tr('main.githubResponseUnreadable', 'GitHub yanıtı okunamadı.')));
         }
       });
     });
 
-    request.on('timeout', () => request.destroy(new Error('Güncelleme kontrolü zaman aşımına uğradı.')));
+    request.on('timeout', () => request.destroy(new Error(localize.tr('main.updateCheckTimeout', 'Güncelleme kontrolü zaman aşımına uğradı.'))));
     request.on('error', reject);
   });
 }
@@ -382,18 +390,18 @@ function normalizeRelease(release) {
 
 function updateStatusMessage(status) {
   if (status.status === 'available') {
-    return `Yeni sürüm bulundu: ${status.latestVersion}`;
+    return localize.tr('main.updateFound', 'Yeni sürüm bulundu: {version}', { version: status.latestVersion });
   }
 
   if (status.status === 'current') {
-    return `Güncel sürüm kullanılıyor: ${status.currentVersion}`;
+    return localize.tr('main.updateCurrent', 'Güncel sürüm kullanılıyor: {version}', { version: status.currentVersion });
   }
 
   if (status.status === 'checking') {
-    return 'Güncelleme kontrol ediliyor...';
+    return localize.tr('main.updateChecking', 'Güncelleme kontrol ediliyor...');
   }
 
-  return status.message || 'Güncelleme durumu alınamadı.';
+  return status.message || localize.tr('main.updateStatusFailed', 'Güncelleme durumu alınamadı.');
 }
 
 function publishUpdateStatus(status) {
@@ -419,7 +427,7 @@ function requestWeatherJson(url, timeoutMs = 8000) {
     }, (response) => {
       if (response.statusCode < 200 || response.statusCode >= 300) {
         response.resume();
-        reject(new Error(`Hava durumu yanıtı başarısız: HTTP ${response.statusCode}`));
+        reject(new Error(localize.tr('main.weatherResponseFailed', 'Hava durumu yanıtı başarısız: HTTP {status}', { status: response.statusCode })));
         return;
       }
 
@@ -428,32 +436,32 @@ function requestWeatherJson(url, timeoutMs = 8000) {
       response.on('data', (chunk) => {
         body += chunk;
         if (body.length > 1024 * 1024) {
-          request.destroy(new Error('Hava durumu yanıtı çok büyük.'));
+          request.destroy(new Error(localize.tr('main.weatherResponseTooLarge', 'Hava durumu yanıtı çok büyük.')));
         }
       });
       response.on('end', () => {
         try {
           resolve(JSON.parse(body));
         } catch {
-          reject(new Error('Hava durumu yanıtı okunamadı.'));
+          reject(new Error(localize.tr('main.weatherResponseUnreadable', 'Hava durumu yanıtı okunamadı.')));
         }
       });
     });
 
-    request.on('timeout', () => request.destroy(new Error('Hava durumu isteği zaman aşımına uğradı.')));
+    request.on('timeout', () => request.destroy(new Error(localize.tr('main.weatherTimeout', 'Hava durumu isteği zaman aşımına uğradı.'))));
     request.on('error', reject);
   });
 }
 
 function weatherCodeLabel(code) {
-  if ([0].includes(code)) return 'Açık';
-  if ([1, 2, 3].includes(code)) return 'Parçalı bulutlu';
-  if ([45, 48].includes(code)) return 'Sisli';
-  if ([51, 53, 55, 56, 57].includes(code)) return 'Çiseleme';
-  if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return 'Yağmurlu';
-  if ([71, 73, 75, 77, 85, 86].includes(code)) return 'Karlı';
-  if ([95, 96, 99].includes(code)) return 'Fırtına';
-  return 'Bilinmiyor';
+  if ([0].includes(code)) return localize.tr('main.weatherClear', 'Açık');
+  if ([1, 2, 3].includes(code)) return localize.tr('main.weatherPartlyCloudy', 'Parçalı bulutlu');
+  if ([45, 48].includes(code)) return localize.tr('main.weatherFog', 'Sisli');
+  if ([51, 53, 55, 56, 57].includes(code)) return localize.tr('main.weatherDrizzle', 'Çiseleme');
+  if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return localize.tr('main.weatherRainy', 'Yağmurlu');
+  if ([71, 73, 75, 77, 85, 86].includes(code)) return localize.tr('main.weatherSnowy', 'Karlı');
+  if ([95, 96, 99].includes(code)) return localize.tr('main.weatherStorm', 'Fırtına');
+  return localize.tr('main.weatherUnknown', 'Bilinmiyor');
 }
 
 async function getWeatherForCity(city) {
@@ -463,7 +471,7 @@ async function getWeatherForCity(city) {
   if (!place) {
     return {
       ok: false,
-      message: 'Şehir bulunamadı.'
+      message: localize.tr('main.cityNotFound', 'Şehir bulunamadı.')
     };
   }
 
@@ -519,7 +527,7 @@ async function checkForUpdates({ manual = false } = {}) {
       manual,
       currentVersion: packageJson.version,
       releaseUrl: `https://github.com/${UPDATE_REPOSITORY.owner}/${UPDATE_REPOSITORY.repo}/releases/latest`,
-      message: error.message || 'Güncelleme kontrol edilemedi.'
+      message: error.message || localize.tr('main.updateCheckFailed', 'Güncelleme kontrol edilemedi.')
     });
   }
 }
@@ -542,8 +550,8 @@ function configureAutoUpdates(settings) {
 
 function softwareBrightnessMessage(level) {
   return level >= 100
-    ? 'Donanım parlaklığı desteklenmiyor; yazılımsal karartma kapalı (100%).'
-    : `Donanım parlaklığı desteklenmiyor; yazılımsal karartma ${level}%.`;
+    ? localize.tr('main.softwareBrightnessOff', 'Donanım parlaklığı desteklenmiyor; yazılımsal karartma kapalı (100%).')
+    : localize.tr('main.softwareBrightnessLevel', 'Donanım parlaklığı desteklenmiyor; yazılımsal karartma {level}%.', { level });
 }
 
 function destroyDimmerWindow() {
@@ -674,7 +682,7 @@ async function applyBrightnessMemory(state) {
     level: result.level,
     reportedLevel: state.level,
     remembered: true,
-    message: `Monitör parlaklığı ${result.level}% (son ayarlanan değer; monitör güncel değeri bildirmiyor)`
+    message: localize.tr('main.monitorBrightnessSet', 'Monitör parlaklığı {level}% (son ayarlanan değer; monitör güncel değeri bildirmiyor)', { level: result.level })
   };
 }
 
@@ -718,7 +726,7 @@ async function getEffectiveBrightnessState(options = {}) {
       softwareFallback: false,
       mode: 'unavailable',
       level: null,
-      message: hardware?.message || 'Monitör parlaklığı bu sistemde değiştirilemiyor.'
+      message: hardware?.message || localize.tr('main.monitorBrightnessUnsupported', 'Monitör parlaklığı bu sistemde değiştirilemiyor.')
     };
     brightnessCache = { at: Date.now(), value: next };
     return next;
@@ -737,7 +745,7 @@ async function getEffectiveBrightnessState(options = {}) {
     level: activeLevel,
     message: softwareDimmerActive
       ? softwareBrightnessMessage(softwareBrightnessLevel)
-      : 'Donanım parlaklığı desteklenmiyor; kaydırıcıyı kullanınca yazılımsal karartma uygulanır.',
+      : localize.tr('main.softwareBrightnessHint', 'Donanım parlaklığı desteklenmiyor; kaydırıcıyı kullanınca yazılımsal karartma uygulanır.'),
     hardwareMessage: hardware?.message || ''
   };
   brightnessCache = { at: Date.now(), value: next };
@@ -783,7 +791,7 @@ async function setEffectiveBrightnessLevel(level) {
       softwareFallback: false,
       mode: 'unavailable',
       level: null,
-      message: hardware?.message || 'Monitör parlaklığı bu sistemde değiştirilemiyor.'
+      message: hardware?.message || localize.tr('main.monitorBrightnessUnsupported', 'Monitör parlaklığı bu sistemde değiştirilemiyor.')
     };
     brightnessCache = { at: Date.now(), value: next };
     return next;
@@ -883,7 +891,7 @@ function readAudioMixerSafely() {
     return {
       available: false,
       reason: 'error',
-      message: `Ses oturumları okunamadı (${error.message || 'bilinmeyen hata'}). Birkaç saniye içinde tekrar denenecek.`,
+      message: localize.tr('main.audioSessionsReadFailed', 'Ses oturumları okunamadı ({error}). Birkaç saniye içinde tekrar denenecek.', { error: error.message || localize.tr('main.unknownError', 'bilinmeyen hata') }),
       sessions: []
     };
   }
@@ -909,7 +917,7 @@ function runAudioMixerAction(action) {
   } catch (error) {
     return {
       ok: false,
-      message: error.message || 'Ses oturumu değiştirilemedi.'
+      message: error.message || localize.tr('main.audioSessionChangeFailed', 'Ses oturumu değiştirilemedi.')
     };
   }
 }
@@ -1167,7 +1175,7 @@ async function createMediaPlayerWindow() {
     skipTaskbar: false,
     alwaysOnTop,
     show: false,
-    title: 'Medya oynatıcı',
+    title: localize.tr('main.mediaPlayerTitle', 'Medya oynatıcı'),
     webPreferences: {
       preload: path.join(__dirname, '..', 'media-preload.js'),
       contextIsolation: true,
@@ -1402,7 +1410,114 @@ function refreshGameState() {
   sendToWindow(mainWindow, 'gaming:update', gameState);
 }
 
+function cancelBoundsAnimation() {
+  if (!boundsAnimation) {
+    return;
+  }
+  const animation = boundsAnimation;
+  boundsAnimation = null;
+  animation.cancel();
+}
+
+// Bounds are interpolated at ~60fps with an ease-in-out curve so the notch
+// glides between its home spot and the Chrome dock instead of jumping.
+function animateMainWindowBounds(toBounds, durationMs = 280) {
+  return new Promise((resolve) => {
+    cancelBoundsAnimation();
+    if (!mainWindow || mainWindow.isDestroyed()) {
+      resolve();
+      return;
+    }
+
+    const from = mainWindow.getBounds();
+    const startedAt = Date.now();
+    const timer = setInterval(() => {
+      if (!mainWindow || mainWindow.isDestroyed()) {
+        clearInterval(timer);
+        if (boundsAnimation?.timer === timer) {
+          boundsAnimation = null;
+        }
+        resolve();
+        return;
+      }
+
+      const raw = Math.min(1, (Date.now() - startedAt) / durationMs);
+      const eased = raw < 0.5 ? 2 * raw * raw : 1 - ((-2 * raw + 2) ** 2) / 2;
+      mainWindow.setBounds({
+        x: Math.round(from.x + (toBounds.x - from.x) * eased),
+        y: Math.round(from.y + (toBounds.y - from.y) * eased),
+        width: Math.round(from.width + (toBounds.width - from.width) * eased),
+        height: Math.round(from.height + (toBounds.height - from.height) * eased)
+      }, false);
+
+      if (raw >= 1) {
+        clearInterval(timer);
+        if (boundsAnimation?.timer === timer) {
+          boundsAnimation = null;
+        }
+        resolve();
+      }
+    }, 16);
+
+    boundsAnimation = {
+      timer,
+      cancel: () => {
+        clearInterval(timer);
+        resolve();
+      }
+    };
+  });
+}
+
+// The collapsed strip's real on-screen rectangle at its home position
+// (top-center of the primary display); Chrome tabs are tested against it.
+function getNotchHomeRect() {
+  const display = screen.getPrimaryDisplay();
+  const area = display.bounds;
+  return {
+    x: area.x + Math.round((area.width - collapsedBounds.width) / 2),
+    y: area.y + THEME_TOP_MARGIN[overlayTheme],
+    width: collapsedBounds.width,
+    height: collapsedBounds.height
+  };
+}
+
+function enterDockedMode(rect) {
+  if (!mainWindow || mainWindow.isDestroyed()) {
+    return;
+  }
+
+  if (overlayMode !== 'docked') {
+    dockReturnMode = overlayMode;
+  }
+  overlayMode = 'docked';
+  currentDockBounds = rect;
+  syncOverlayMousePassthrough();
+  sendToWindow(mainWindow, 'overlay:mode', 'docked');
+  animateMainWindowBounds(rect);
+}
+
+function exitDockedMode() {
+  if (overlayMode !== 'docked') {
+    currentDockBounds = null;
+    return;
+  }
+
+  cancelBoundsAnimation();
+  const targetMode = dockReturnMode && dockReturnMode !== 'docked' ? dockReturnMode : 'collapsed';
+  overlayMode = targetMode;
+  currentDockBounds = null;
+  syncOverlayMousePassthrough();
+  sendToWindow(mainWindow, 'overlay:mode', targetMode);
+  animateMainWindowBounds(getOverlayBounds(boundsForOverlayMode(targetMode)));
+}
+
 function setOverlayMode(nextMode) {
+  if (nextMode === 'docked') {
+    // The docked mode is entered only through enterDockedMode, which knows
+    // the target rectangle inside Chrome's address bar.
+    return;
+  }
   if (gameState.active && nextMode !== 'collapsed') {
     sendToWindow(mainWindow, 'overlay:mode', 'collapsed');
     return;
@@ -1411,15 +1526,28 @@ function setOverlayMode(nextMode) {
     return;
   }
 
+  const leavingDock = overlayMode === 'docked';
+  if (leavingDock) {
+    cancelBoundsAnimation();
+    currentDockBounds = null;
+    chromeDockMonitor?.notifyExternalModeChange();
+  }
+
   overlayMode = nextMode;
   const bounds = boundsForOverlayMode(nextMode);
 
-  mainWindow.setBounds(getOverlayBounds(bounds), false);
+  if (leavingDock) {
+    animateMainWindowBounds(getOverlayBounds(bounds));
+  } else {
+    mainWindow.setBounds(getOverlayBounds(bounds), false);
+  }
   syncOverlayMousePassthrough();
   sendToWindow(mainWindow, 'overlay:mode', nextMode);
 }
 
 function applyRuntimeSettings(settings) {
+  latestSettingsSnapshot = settings;
+  localize.setLanguage(settings?.appearance?.language || 'en');
   const nextStyle = settings?.appearance?.notchStyle || 'attached';
   const nextTheme = isDetachedNotchStyle(nextStyle) ? 'floating' : 'attached';
   const shouldStartWithWindows = settings?.system?.startWithWindows === true;
@@ -1447,13 +1575,17 @@ function applyRuntimeSettings(settings) {
   gamingSettings = settings?.gaming || {};
   refreshGameState();
 
+  // While docked inside Chrome, the window position belongs to the dock
+  // monitor; settings re-application must not stomp it back to the home spot.
   if (nextTheme !== overlayTheme) {
     overlayTheme = nextTheme;
     if (mainWindow && !mainWindow.isDestroyed()) {
-      mainWindow.setBounds(getOverlayBounds(boundsForOverlayMode(overlayMode)), false);
+      if (overlayMode !== 'docked') {
+        mainWindow.setBounds(getOverlayBounds(boundsForOverlayMode(overlayMode)), false);
+      }
       sendToWindow(mainWindow, 'settings:update', settings);
     }
-  } else if (mainWindow && !mainWindow.isDestroyed()) {
+  } else if (mainWindow && !mainWindow.isDestroyed() && overlayMode !== 'docked') {
     mainWindow.setBounds(getOverlayBounds(boundsForOverlayMode(overlayMode)), false);
   }
 }
@@ -1831,25 +1963,25 @@ function normalizeVideoUrl(value) {
 
 async function showScreenVideo() {
   if (!ENABLE_SCREEN_VIDEO) {
-    return { ok: false, message: 'Ekran içi video geçici olarak devre dışı.' };
+    return { ok: false, message: localize.tr('main.screenVideoDisabledTemp', 'Ekran içi video geçici olarak devre dışı.') };
   }
 
   const settings = await loadSettings();
   if (settings?.system?.screenVideo?.enabled !== true) {
-    return { ok: false, message: 'Ekran içi video ayarlardan kapalı.' };
+    return { ok: false, message: localize.tr('main.screenVideoDisabledSettings', 'Ekran içi video ayarlardan kapalı.') };
   }
 
   const target = normalizeVideoUrl(settings.system.screenVideo.url);
   if (!target) {
-    return { ok: false, message: 'Video adresi boş.' };
+    return { ok: false, message: localize.tr('main.videoAddressEmpty', 'Video adresi boş.') };
   }
 
   if (mainWindow && !mainWindow.isDestroyed()) {
     sendToWindow(mainWindow, 'screen-video:show-inline');
-    return { ok: true, message: 'Video ana panelde açıldı.' };
+    return { ok: true, message: localize.tr('main.videoOpened', 'Video ana panelde açıldı.') };
   }
 
-  return { ok: false, message: 'Ana pencere hazır değil.' };
+  return { ok: false, message: localize.tr('main.mainWindowNotReady', 'Ana pencere hazır değil.') };
 }
 
 function hideScreenVideo() {
@@ -1857,7 +1989,7 @@ function hideScreenVideo() {
     sendToWindow(mainWindow, 'screen-video:hide-inline');
   }
 
-  return { ok: true, message: 'Video kapatıldı.' };
+  return { ok: true, message: localize.tr('main.videoClosed', 'Video kapatıldı.') };
 }
 
 async function toggleScreenVideo() {
@@ -1942,7 +2074,7 @@ function isMediaWindowSender(event) {
 function registerTrustedHandle(channel, listener, options = {}) {
   ipcMain.handle(channel, (event, ...args) => {
     if (!isTrustedRendererSender(event, options)) {
-      throw new Error('Yetkisiz IPC isteği reddedildi.');
+      throw new Error(localize.tr('main.unauthorizedIpc', 'Yetkisiz IPC isteği reddedildi.'));
     }
     return listener(event, ...args);
   });
@@ -1953,7 +2085,7 @@ function enforceRendererRateLimit(event, action, minimumIntervalMs) {
   const now = Date.now();
   const previous = lastRendererRequestAt.get(key) || 0;
   if ((now - previous) < minimumIntervalMs) {
-    throw new Error('Bu işlem çok sık istendi. Lütfen kısa bir süre bekleyin.');
+    throw new Error(localize.tr('main.rateLimited', 'Bu işlem çok sık istendi. Lütfen kısa bir süre bekleyin.'));
   }
   lastRendererRequestAt.set(key, now);
 }
@@ -2098,7 +2230,7 @@ function registerIpc() {
   registerTrustedHandle('app:clear-cache', async (event) => {
     enforceRendererRateLimit(event, 'clear-cache', REQUEST_INTERVALS.clearCache);
     await session.defaultSession.clearCache();
-    return { ok: true, message: 'Önbellek temizlendi.' };
+    return { ok: true, message: localize.tr('main.cacheCleared', 'Önbellek temizlendi.') };
   });
   registerTrustedHandle('system:ram-snapshot', () => memorySnapshot());
   registerTrustedHandle('system:clean-ram', (event) => {
@@ -2113,7 +2245,7 @@ function registerIpc() {
   });
   registerTrustedHandle('integration:connect', async (_event, appId, credentials) => {
     if (!ENABLE_EXTERNAL_INTEGRATIONS) {
-      return { ok: false, message: 'Harici uygulamalar şimdilik devre dışı.' };
+      return { ok: false, message: localize.tr('main.externalAppsDisabled', 'Harici uygulamalar şimdilik devre dışı.') };
     }
 
     const result = await connectIntegration(appId, credentials);
@@ -2126,7 +2258,7 @@ function registerIpc() {
   });
   registerTrustedHandle('integration:disconnect', async (_event, appId) => {
     if (!ENABLE_EXTERNAL_INTEGRATIONS) {
-      return { ok: true, message: 'Harici uygulamalar şimdilik devre dışı.' };
+      return { ok: true, message: localize.tr('main.externalAppsDisabled', 'Harici uygulamalar şimdilik devre dışı.') };
     }
 
     const result = await disconnectIntegration(appId);
@@ -2173,11 +2305,11 @@ function registerIpc() {
   registerTrustedHandle('updates:open', async () => {
     const target = lastUpdateStatus?.downloadUrl || lastUpdateStatus?.releaseUrl;
     if (!target || !isAllowedUpdateOpenUrl(target)) {
-      return { ok: false, message: 'Güncelleme bağlantısı yok.' };
+      return { ok: false, message: localize.tr('main.updateLinkMissing', 'Güncelleme bağlantısı yok.') };
     }
 
     await shell.openExternal(target);
-    return { ok: true, message: 'Güncelleme sayfası açıldı.' };
+    return { ok: true, message: localize.tr('main.updatePageOpened', 'Güncelleme sayfası açıldı.') };
   });
 
   registerTrustedHandle('external-app:open', async (_event, targetPath) => {
@@ -2187,17 +2319,17 @@ function registerIpc() {
     }
 
     await shell.openExternal(target);
-    return { ok: true, message: 'Hedef açıldı.' };
+    return { ok: true, message: localize.tr('main.targetOpened', 'Hedef açıldı.') };
   });
 
   registerTrustedHandle('search:web', async (_event, query) => {
     const target = searchTarget(query);
     if (!target) {
-      return { ok: false, message: 'Arama metni boş.' };
+      return { ok: false, message: localize.tr('main.searchTextEmpty', 'Arama metni boş.') };
     }
 
     await shell.openExternal(target);
-    return { ok: true, message: 'Tarayıcıda açıldı.' };
+    return { ok: true, message: localize.tr('main.openedInBrowser', 'Tarayıcıda açıldı.') };
   });
   registerTrustedHandle('screen-video:show', () => showScreenVideo());
   registerTrustedHandle('screen-video:hide', () => hideScreenVideo());
@@ -2230,10 +2362,10 @@ function registerIpc() {
       }
       case 'screenshot-snip':
         runDetached(EXPLORER_PATH, ['ms-screenclip:']);
-        return { ok: true, message: 'Ekran kırpma açıldı.' };
+        return { ok: true, message: localize.tr('main.snipOpened', 'Ekran kırpma açıldı.') };
       case 'settings':
         await openSettingsByPreference();
-        return { ok: true, message: 'Uygulama ayarları açıldı.' };
+        return { ok: true, message: localize.tr('main.appSettingsOpened', 'Uygulama ayarları açıldı.') };
       case 'focus-assist':
         {
           const silent = await toggleSilentState();
@@ -2245,13 +2377,13 @@ function registerIpc() {
             ok: true,
             state: silent,
             message: silent?.enabled
-              ? 'Rahatsız etmeyin açıldı.'
-              : 'Rahatsız etmeyin kapatıldı.'
+              ? localize.tr('main.dndTurnedOn', 'Rahatsız etmeyin açıldı.')
+              : localize.tr('main.dndTurnedOff', 'Rahatsız etmeyin kapatıldı.')
           };
         }
       case 'focus-settings':
         await shell.openExternal('ms-settings:quiethours');
-        return { ok: true, message: 'Windows Odaklanma ayarları açıldı.' };
+        return { ok: true, message: localize.tr('main.focusSettingsOpened', 'Windows Odaklanma ayarları açıldı.') };
       case 'bluetooth':
         {
           const result = await toggleBluetoothRadio();
@@ -2259,7 +2391,7 @@ function registerIpc() {
             await publishControls();
             return {
               ok: false,
-              message: result?.message || 'Bluetooth durumu değiştirilemedi.'
+              message: result?.message || localize.tr('main.bluetoothChangeFailed', 'Bluetooth durumu değiştirilemedi.')
             };
           }
           if (result.pending) {
@@ -2269,21 +2401,21 @@ function registerIpc() {
           return {
             ok: true,
             message: result.pending
-              ? 'Bluetooth için yönetici onayı isteniyor.'
-              : `Bluetooth ${result.enabled ? 'açıldı' : 'kapatıldı'}.`
+              ? localize.tr('main.bluetoothAdminApproval', 'Bluetooth için yönetici onayı isteniyor.')
+              : (result.enabled ? localize.tr('main.bluetoothTurnedOn', 'Bluetooth açıldı.') : localize.tr('main.bluetoothTurnedOff', 'Bluetooth kapatıldı.'))
           };
         }
       case 'volume-mixer':
-        return { ok: true, message: 'Ses mikseri çentikte açıldı.' };
+        return { ok: true, message: localize.tr('main.mixerOpenedInNotch', 'Ses mikseri çentikte açıldı.') };
       case 'brightness':
         return {
           ok: true,
-          message: 'Parlaklık paneli açıldı.'
+          message: localize.tr('main.brightnessPanelOpened', 'Parlaklık paneli açıldı.')
         };
       case 'dark-mode':
         await toggleDarkModeState();
         await publishControls();
-        return { ok: true, message: 'Karanlık mod değiştirildi.' };
+        return { ok: true, message: localize.tr('main.darkModeToggled', 'Karanlık mod değiştirildi.') };
       case 'night-light':
         {
           const nightLight = await toggleNightLightState();
@@ -2292,22 +2424,22 @@ function registerIpc() {
             ok: nightLight.enabled !== null,
             state: nightLight,
             message: nightLight.enabled === null
-              ? 'Gece ışığı değiştirilemedi.'
-              : `Gece ışığı ${nightLight.enabled ? 'açıldı' : 'kapatıldı'}.`
+              ? localize.tr('main.nightLightChangeFailed', 'Gece ışığı değiştirilemedi.')
+              : (nightLight.enabled ? localize.tr('main.nightLightTurnedOn', 'Gece ışığı açıldı.') : localize.tr('main.nightLightTurnedOff', 'Gece ışığı kapatıldı.'))
           };
         }
       case 'battery':
         await toggleBatterySaverState();
         await publishControls();
-        return { ok: true, message: 'Güç tasarrufu eşiği değiştirildi.' };
+        return { ok: true, message: localize.tr('main.powerThresholdChanged', 'Güç tasarrufu eşiği değiştirildi.') };
       case 'network':
         runDetached(EXPLORER_PATH, ['ms-availablenetworks:']);
         await publishControls();
-        return { ok: true, message: 'Ağ hızlı paneli açıldı.' };
+        return { ok: true, message: localize.tr('main.networkPanelOpened', 'Ağ hızlı paneli açıldı.') };
       case 'camera':
         await togglePrivacyState('camera');
         await publishControls();
-        return { ok: true, message: 'Kamera gizlilik durumu değiştirildi.' };
+        return { ok: true, message: localize.tr('main.cameraPrivacyChanged', 'Kamera gizlilik durumu değiştirildi.') };
       case 'microphone':
         {
           const settings = await loadSettings();
@@ -2365,6 +2497,44 @@ app.whenReady().then(async () => {
   }
   metricsTimer = setInterval(publishMetrics, 2500);
   gameTimer = setInterval(refreshGameState, 500);
+  try {
+    chromeDockMonitor = createChromeDockMonitor({
+      getForegroundInfo: () => getActiveWindowInfo(),
+      getWindowHandle: () => getForegroundWindowHandle(),
+      queryChrome: (target) => queryChromeDock(target),
+      getDisplays: () => screen.getAllDisplays(),
+      getHomeRect: () => getNotchHomeRect(),
+      getDockSettings: () => ({
+        width: latestSettingsSnapshot?.appearance?.dockWidth ?? 180,
+        height: latestSettingsSnapshot?.appearance?.dockHeight ?? 32
+      }),
+      getSavedPosition: () => latestSettingsSnapshot?.system?.dockPosition || null,
+      onSavePosition: (rect) => {
+        const dockPosition = { ...rect, positioned: true };
+        if (latestSettingsSnapshot?.system) {
+          latestSettingsSnapshot = {
+            ...latestSettingsSnapshot,
+            system: { ...latestSettingsSnapshot.system, dockPosition }
+          };
+        }
+        updateSettings({ system: { dockPosition } }).catch(() => {});
+      },
+      onDock: (rect) => enterDockedMode(rect),
+      onUndock: () => exitDockedMode(),
+      onReposition: (rect) => {
+        currentDockBounds = rect;
+        if (overlayMode === 'docked' && mainWindow && !mainWindow.isDestroyed()) {
+          cancelBoundsAnimation();
+          mainWindow.setBounds(rect, false);
+        }
+      }
+    });
+    chromeDockTimer = setInterval(() => {
+      chromeDockMonitor?.poll();
+    }, 500);
+  } catch {
+    chromeDockMonitor = null;
+  }
   restartMediaTimer();
   controlsTimer = setInterval(publishControls, 10000);
   notificationsTimer = setInterval(publishNotifications, 5000);
@@ -2374,11 +2544,22 @@ app.whenReady().then(async () => {
   screen.on('display-metrics-changed', updateSoftwareDimmer);
   screen.on('display-added', updateSoftwareDimmer);
   screen.on('display-removed', updateSoftwareDimmer);
+  const handleDockDisplayChange = () => chromeDockMonitor?.handleDisplayChange();
+  screen.on('display-metrics-changed', handleDockDisplayChange);
+  screen.on('display-added', handleDockDisplayChange);
+  screen.on('display-removed', handleDockDisplayChange);
 });
 
 app.on('before-quit', () => {
   appQuitting = true;
   clearInterval(gameTimer);
+  if (chromeDockTimer) {
+    clearInterval(chromeDockTimer);
+    chromeDockTimer = null;
+  }
+  chromeDockMonitor?.dispose();
+  chromeDockMonitor = null;
+  cancelBoundsAnimation();
   restoreMicrophoneMuteIfNeeded();
   deactivateSoftwareDimmer();
   liveActivity.stop();

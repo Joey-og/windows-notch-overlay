@@ -1,3 +1,4 @@
+const { tr } = require('./localize');
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFile } = require('node:child_process');
@@ -113,7 +114,7 @@ const MAX_SEEK_MS = 24 * 60 * 60 * 1000;
 function normalizeMediaCommand(command, options = {}) {
   const name = String(command || '');
   if (!KEY_COMMANDS.has(name) && !HELPER_ONLY_COMMANDS.has(name)) {
-    throw new Error('Geçersiz medya komutu.');
+    throw new Error(tr('main.invalidMediaCommand', 'Geçersiz medya komutu.'));
   }
 
   if (name !== 'seek') {
@@ -122,7 +123,7 @@ function normalizeMediaCommand(command, options = {}) {
 
   const positionMs = Number(options.positionMs);
   if (!Number.isFinite(positionMs) || positionMs < 0 || positionMs > MAX_SEEK_MS) {
-    throw new Error('Geçersiz sarma konumu.');
+    throw new Error(tr('main.invalidSeekPosition', 'Geçersiz sarma konumu.'));
   }
   return { name, args: [`--position=${Math.round(positionMs)}`] };
 }

@@ -1,3 +1,4 @@
+const { tr } = require('./localize');
 const { execFile } = require('node:child_process');
 const fs = require('node:fs/promises');
 const path = require('node:path');
@@ -129,8 +130,8 @@ async function getBluetoothRadioApiState(toggle = false) {
   return {
     enabled,
     connected: false,
-    label: enabled ? 'Açık' : 'Kapalı',
-    detail: payload.name || 'Windows hızlı ayarı',
+    label: enabled ? tr('main.on', 'Açık') : tr('main.off', 'Kapalı'),
+    detail: payload.name || tr('main.windowsQuickSetting', 'Windows hızlı ayarı'),
     source: 'Windows Radio API',
     state: payload.state || ''
   };
@@ -224,8 +225,8 @@ async function getPrivacyState(kind) {
 
   return {
     enabled: !denied,
-    label: denied ? 'Kapalı' : 'Açık',
-    source: 'Windows gizlilik'
+    label: denied ? tr('main.off', 'Kapalı') : tr('main.on', 'Açık'),
+    source: tr('main.windowsPrivacy', 'Windows gizlilik')
   };
 }
 
@@ -297,8 +298,8 @@ async function getBluetoothState() {
       return {
         enabled: false,
         connected: false,
-        label: 'Kapalı',
-        detail: 'Radyo yok'
+        label: tr('main.off', 'Kapalı'),
+        detail: tr('main.noRadio', 'Radyo yok')
       };
     }
 
@@ -306,7 +307,7 @@ async function getBluetoothState() {
       return {
         enabled: true,
         connected: true,
-        label: 'Bağlı',
+        label: tr('main.connected', 'Bağlı'),
         detail: connectedDevices[0].description,
         count: connectedDevices.length
       };
@@ -315,16 +316,16 @@ async function getBluetoothState() {
     return {
       enabled: true,
       connected: false,
-      label: 'Açık',
-      detail: 'Bağlı aygıt yok',
+      label: tr('main.on', 'Açık'),
+      detail: tr('main.noConnectedDevice', 'Bağlı aygıt yok'),
       count: 0
     };
   } catch {
     return {
       enabled: null,
       connected: null,
-      label: 'Bilinmiyor',
-      detail: 'Windows durumu okunamadı'
+      label: tr('main.unknown', 'Bilinmiyor'),
+      detail: tr('main.windowsStateUnreadable', 'Windows durumu okunamadı')
     };
   }
 }
@@ -455,7 +456,7 @@ async function setPnPDevicesEnabled(devices, enabled) {
   if (!devices.length) {
     return {
       ok: false,
-      message: 'Aygıt bulunamadı.'
+      message: tr('main.deviceNotFound', 'Aygıt bulunamadı.')
     };
   }
 
@@ -484,7 +485,7 @@ async function setPnPDevicesEnabled(devices, enabled) {
 
       return {
         ok: false,
-        message: error.message || 'Aygıt durumu değiştirilemedi.'
+        message: error.message || tr('main.deviceStateChangeFailed', 'Aygıt durumu değiştirilemedi.')
       };
     }
   }
@@ -613,7 +614,7 @@ async function resolveSelectedCaptureEndpoint(selection = {}) {
       return {
         ...remembered,
         ...info,
-        displayName: info.form && info.name ? `${info.form} (${info.name})` : (info.name || info.form || 'Seçili mikrofon')
+        displayName: info.form && info.name ? `${info.form} (${info.name})` : (info.name || info.form || tr('main.selectedMicrophone', 'Seçili mikrofon'))
       };
     }
   }
@@ -638,7 +639,7 @@ async function resolveSelectedCaptureEndpoint(selection = {}) {
     return {
       ...defaultEndpoint,
       ...info,
-      displayName: info.form && info.name ? `${info.form} (${info.name})` : (info.name || info.form || 'Varsayılan mikrofon')
+      displayName: info.form && info.name ? `${info.form} (${info.name})` : (info.name || info.form || tr('main.defaultMicrophone', 'Varsayılan mikrofon'))
     };
   }
   if (!selectedLabel) {
@@ -686,7 +687,7 @@ async function getAudioCaptureState() {
     return {
       enabled: muteState?.available ? !muteState.allMuted : null,
       label: 'Yok',
-      detail: muteState?.available ? `${muteState.activeCount} giriş aktif` : 'Mikrofon aygıtı bulunamadı',
+      detail: muteState?.available ? tr('main.activeInputs', '{count} giriş aktif', { count: muteState.activeCount }) : tr('main.microphoneDeviceNotFound', 'Mikrofon aygıtı bulunamadı'),
       devices,
       muteState,
       defaults: await defaults
@@ -703,10 +704,10 @@ async function getAudioCaptureState() {
 
   return {
     enabled: isEnabled,
-    label: isEnabled ? 'Açık' : 'Kapalı',
+    label: isEnabled ? tr('main.on', 'Açık') : tr('main.off', 'Kapalı'),
     detail: isEnabled
-      ? `${muteState?.activeCount || enabledDevices.length} giriş aktif`
-      : 'Girişler sessize alındı',
+      ? tr('main.activeInputs', '{count} giriş aktif', { count: muteState?.activeCount || enabledDevices.length })
+      : tr('main.inputsMuted', 'Girişler sessize alındı'),
     devices,
     disabledDevices,
     endpoints,
@@ -723,26 +724,26 @@ async function getMicrophoneState(selection = null) {
       if (!endpoint) {
         return {
           enabled: null,
-          label: 'Bulunamadı',
-          detail: 'Ayarlarda seçili mikrofon Windows Kayıt aygıtlarıyla eşleştirilemedi.',
-          source: 'Windows Kayıt aygıtı'
+          label: tr('main.notFound', 'Bulunamadı'),
+          detail: tr('main.microphoneMatchFailed', 'Ayarlarda seçili mikrofon Windows Kayıt aygıtlarıyla eşleştirilemedi.'),
+          source: tr('main.windowsRecordingDevice', 'Windows Kayıt aygıtı')
         };
       }
 
       const enabled = endpoint.state === DEVICE_STATE_ACTIVE;
       return {
         enabled,
-        label: enabled ? 'Açık' : 'Kapalı',
+        label: enabled ? tr('main.on', 'Açık') : tr('main.off', 'Kapalı'),
         detail: endpoint.displayName,
-        source: 'Windows Kayıt aygıtı',
+        source: tr('main.windowsRecordingDevice', 'Windows Kayıt aygıtı'),
         endpointId: endpoint.id
       };
     } catch (error) {
       return {
         enabled: null,
-        label: 'Bilinmiyor',
-        detail: error.message || 'Seçili mikrofon durumu okunamadı.',
-        source: 'Windows Kayıt aygıtı'
+        label: tr('main.unknown', 'Bilinmiyor'),
+        detail: error.message || tr('main.selectedMicrophoneStateFailed', 'Seçili mikrofon durumu okunamadı.'),
+        source: tr('main.windowsRecordingDevice', 'Windows Kayıt aygıtı')
       };
     }
   }
@@ -758,15 +759,15 @@ async function getMicrophoneState(selection = null) {
   if (blockedByPrivacy || blockedByDevice) {
     return {
       enabled: false,
-      label: 'Kapalı',
-      detail: blockedByPrivacy ? 'Gizlilik izni kapalı' : capture.detail,
+      label: tr('main.off', 'Kapalı'),
+      detail: blockedByPrivacy ? tr('main.privacyPermissionOff', 'Gizlilik izni kapalı') : capture.detail,
       source: 'Core Audio + Windows gizlilik'
     };
   }
 
   return {
     enabled: true,
-    label: 'Açık',
+    label: tr('main.on', 'Açık'),
     detail: capture.detail,
     source: 'Core Audio + Windows gizlilik'
   };
@@ -777,14 +778,14 @@ async function toggleSelectedMicrophone(selection = {}) {
   if (!endpoint) {
     return {
       ok: false,
-      message: 'Ayarlarda seçili mikrofon Windows Kayıt aygıtlarıyla eşleştirilemedi.'
+      message: tr('main.microphoneMatchFailed', 'Ayarlarda seçili mikrofon Windows Kayıt aygıtlarıyla eşleştirilemedi.')
     };
   }
   if (endpoint.state !== DEVICE_STATE_ACTIVE && endpoint.state !== DEVICE_STATE_DISABLED) {
     return {
       ok: false,
       endpointId: endpoint.id,
-      message: `${endpoint.displayName} şu anda bağlı değil.`
+      message: tr('main.deviceNotConnectedNow', '{name} şu anda bağlı değil.', { name: endpoint.displayName })
     };
   }
 
@@ -797,14 +798,14 @@ async function toggleSelectedMicrophone(selection = {}) {
       endpointId: endpoint.id,
       deviceName: endpoint.displayName,
       message: enable
-        ? `${endpoint.displayName} etkinleştirildi.`
-        : `${endpoint.displayName} devre dışı bırakıldı.`
+        ? tr('main.deviceEnabled', '{name} etkinleştirildi.', { name: endpoint.displayName })
+        : tr('main.deviceDisabled', '{name} devre dışı bırakıldı.', { name: endpoint.displayName })
     };
   } catch (error) {
     return {
       ok: false,
       endpointId: endpoint.id,
-      message: error.message || `${endpoint.displayName} durumu değiştirilemedi.`
+      message: error.message || tr('main.deviceStateChangeFailedNamed', '{name} durumu değiştirilemedi.', { name: endpoint.displayName })
     };
   }
 }
@@ -850,7 +851,7 @@ async function preferPhysicalCaptureEndpoint() {
       ok: true,
       changed: false,
       preferred: preferred?.name || '',
-      reason: preferred ? 'Varsayılan mikrofon zaten uygun.' : 'Aktif fiziksel mikrofon yok.'
+      reason: preferred ? tr('main.defaultMicrophoneAlreadyOk', 'Varsayılan mikrofon zaten uygun.') : tr('main.noActivePhysicalMicrophone', 'Aktif fiziksel mikrofon yok.')
     };
   }
 
@@ -865,7 +866,7 @@ async function preferPhysicalCaptureEndpoint() {
     return {
       ok: false,
       changed: false,
-      message: error.message || 'Varsayılan mikrofon değiştirilemedi.'
+      message: error.message || tr('main.defaultMicrophoneChangeFailed', 'Varsayılan mikrofon değiştirilemedi.')
     };
   }
 }
@@ -878,7 +879,7 @@ async function repairMicrophoneAccess() {
     .then(() => releaseMicrophoneMute())
     .catch((error) => ({
       ok: false,
-      message: error.message || 'Mikrofon sessizden çıkarılamadı.'
+      message: error.message || tr('main.microphoneUnmuteFailed', 'Mikrofon sessizden çıkarılamadı.')
     }));
 
   if (!muteResult.ok) {
@@ -899,7 +900,7 @@ async function repairMicrophoneAccess() {
     repairedDisabledEndpoints: Boolean(disabledRepair),
     disabledRepair,
     preferredDefault,
-    message: disabledRepair ? 'Mikrofon erişimi onarıldı.' : 'Mikrofon erişimi açık.'
+    message: disabledRepair ? tr('main.microphoneAccessRepaired', 'Mikrofon erişimi onarıldı.') : tr('main.microphoneAccessOpen', 'Mikrofon erişimi açık.')
   };
 }
 
@@ -911,7 +912,7 @@ async function setMicrophoneState(enabled) {
   return {
     ok: false,
     enabled: true,
-    message: 'Mikrofon kapatma devre dışı; uygulama sistem sesini değiştirmiyor.'
+    message: tr('main.microphoneMuteDisabled', 'Mikrofon kapatma devre dışı; uygulama sistem sesini değiştirmiyor.')
   };
 }
 
@@ -931,16 +932,16 @@ async function getDarkModeState() {
   if (appsLight === null && systemLight === null) {
     return {
       enabled: null,
-      label: 'Bilinmiyor',
-      detail: 'Tema durumu okunamadı'
+      label: tr('main.unknown', 'Bilinmiyor'),
+      detail: tr('main.themeStateUnreadable', 'Tema durumu okunamadı')
     };
   }
 
   const isDark = appsLight === 0 && systemLight === 0;
   return {
     enabled: isDark,
-    label: isDark ? 'Açık' : 'Kapalı',
-    detail: isDark ? 'Koyu tema' : 'Açık tema'
+    label: isDark ? tr('main.on', 'Açık') : tr('main.off', 'Kapalı'),
+    detail: isDark ? tr('main.darkTheme', 'Koyu tema') : tr('main.lightTheme', 'Açık tema')
   };
 }
 
@@ -969,8 +970,8 @@ async function getBatterySaverState() {
 
     return {
       enabled,
-      label: enabled ? 'Açık' : 'Kapalı',
-      detail: activePlan.name ? `Plan: ${activePlan.name}` : 'Güç planı'
+      label: enabled ? tr('main.on', 'Açık') : tr('main.off', 'Kapalı'),
+      detail: activePlan.name ? `Plan: ${activePlan.name}` : tr('main.powerPlanFallback', 'Güç planı')
     };
   }
 
@@ -982,15 +983,15 @@ async function getBatterySaverState() {
     if (threshold === null || Number.isNaN(threshold)) {
       return {
         enabled: null,
-        label: 'Bilinmiyor',
-        detail: 'Eşik okunamadı'
+        label: tr('main.unknown', 'Bilinmiyor'),
+        detail: tr('main.thresholdUnreadable', 'Eşik okunamadı')
       };
     }
 
     return {
       enabled: threshold >= 100,
-      label: threshold >= 100 ? 'Açık' : 'Kapalı',
-      detail: `Eşik %${threshold}`
+      label: threshold >= 100 ? tr('main.on', 'Açık') : tr('main.off', 'Kapalı'),
+      detail: tr('main.thresholdLabel', 'Eşik %{threshold}', { threshold })
     };
   } catch {
     return {
@@ -1106,21 +1107,21 @@ async function getNetworkState() {
       return {
         enabled: false,
         label: 'Yok',
-        detail: 'Ağ bulunamadı'
+        detail: tr('main.networkNotFound', 'Ağ bulunamadı')
       };
     }
 
     return {
       enabled: connected.length > 0,
-      label: connected.length > 0 ? 'Bağlı' : 'Kapalı',
+      label: connected.length > 0 ? tr('main.connected', 'Bağlı') : tr('main.off', 'Kapalı'),
       detail: primary.name,
       count: connected.length
     };
   } catch {
     return {
       enabled: null,
-      label: 'Bilinmiyor',
-      detail: 'Ağ durumu okunamadı'
+      label: tr('main.unknown', 'Bilinmiyor'),
+      detail: tr('main.networkStateUnreadable', 'Ağ durumu okunamadı')
     };
   }
 }
@@ -1130,15 +1131,15 @@ async function getNightLightState() {
     const state = parseNightLightState(await readRegistryBinary(NIGHT_LIGHT_STATE_KEY, 'Data'));
     return {
       enabled: state.enabled,
-      label: state.enabled ? 'Açık' : 'Kapalı',
-      detail: state.enabled ? 'Gece ışığı etkin' : 'Gece ışığı kapalı',
+      label: state.enabled ? tr('main.on', 'Açık') : tr('main.off', 'Kapalı'),
+      detail: state.enabled ? tr('main.nightLightOn', 'Gece ışığı etkin') : tr('main.nightLightOff', 'Gece ışığı kapalı'),
       source: 'Windows CloudStore'
     };
   } catch {
     return {
       enabled: null,
-      label: 'Bilinmiyor',
-      detail: 'Gece ışığı durumu okunamadı',
+      label: tr('main.unknown', 'Bilinmiyor'),
+      detail: tr('main.nightLightStateUnreadable', 'Gece ışığı durumu okunamadı'),
       source: 'Windows CloudStore'
     };
   }
@@ -1302,7 +1303,7 @@ async function setWmiBrightnessLevel(level) {
 
   const after = await readWmiBrightnessLevel();
   if (after == null || Math.abs(after - nextLevel) > 3) {
-    throw new Error('WMI parlaklık değeri değişmedi.');
+    throw new Error(tr('main.wmiBrightnessUnchanged', 'WMI parlaklık değeri değişmedi.'));
   }
 
   return after;
@@ -1318,7 +1319,7 @@ async function getBrightnessState() {
       writable: true,
       level: wmiLevel,
       source: 'Windows WMI',
-      message: `Parlaklık ${wmiLevel}%`
+      message: tr('main.brightnessLevel', 'Parlaklık {level}%', { level: wmiLevel })
     };
   }
 
@@ -1343,7 +1344,7 @@ async function getBrightnessState() {
       readableOnly: true,
       level: wmiLevel,
       source: 'Windows WMI',
-      message: 'Parlaklık okunabiliyor ama bu ekranda donanım ile değiştirilemiyor.'
+      message: tr('main.brightnessReadOnly', 'Parlaklık okunabiliyor ama bu ekranda donanım ile değiştirilemiyor.')
     };
   }
 
@@ -1351,7 +1352,7 @@ async function getBrightnessState() {
     available: false,
     writable: false,
     level: null,
-    message: 'Bu ekran WMI veya DDC/CI parlaklık kontrolünü desteklemiyor.'
+    message: tr('main.brightnessUnsupported', 'Bu ekran WMI veya DDC/CI parlaklık kontrolünü desteklemiyor.')
   };
 }
 
@@ -1367,7 +1368,7 @@ async function setBrightnessLevel(level) {
         writable: true,
         level: after,
         source: 'Windows WMI',
-        message: `Parlaklık ${after}%`
+        message: tr('main.brightnessLevel', 'Parlaklık {level}%', { level: after })
       };
     } catch {
       // Fall through to DDC/CI.
@@ -1387,7 +1388,7 @@ async function setBrightnessLevel(level) {
     available: false,
     writable: false,
     level: null,
-    message: external?.message || 'Donanım parlaklığı değiştirilemedi.'
+    message: external?.message || tr('main.hardwareBrightnessChangeFailed', 'Donanım parlaklığı değiştirilemedi.')
   };
 }
 
@@ -1411,7 +1412,7 @@ async function toggleBluetoothRadio() {
     if (!radios.length) {
       return {
         ok: false,
-        message: 'Bluetooth adaptörü bulunamadı.'
+        message: tr('main.bluetoothAdapterNotFound', 'Bluetooth adaptörü bulunamadı.')
       };
     }
 
@@ -1426,13 +1427,13 @@ async function toggleBluetoothRadio() {
       return {
         ok: false,
         needsAdmin: true,
-        message: 'Bluetooth adaptörünü açıp kapatmak için yönetici izni gerekiyor.'
+        message: tr('main.bluetoothAdminRequired', 'Bluetooth adaptörünü açıp kapatmak için yönetici izni gerekiyor.')
       };
     }
 
     return {
       ok: false,
-      message: error.message || 'Bluetooth durumu değiştirilemedi.'
+      message: error.message || tr('main.bluetoothChangeFailed', 'Bluetooth durumu değiştirilemedi.')
     };
   }
 }
@@ -1444,23 +1445,23 @@ async function getSilentState() {
   if (enabled === 0) {
     return {
       enabled: true,
-      label: 'Rahatsız etmeyin',
-      detail: 'Windows hızlı ayarı açık'
+      label: tr('main.doNotDisturb', 'Rahatsız etmeyin'),
+      detail: tr('main.quickSettingOn', 'Windows hızlı ayarı açık')
     };
   }
 
   if (enabled === 1) {
     return {
       enabled: false,
-      label: 'Açık',
-      detail: 'Windows hızlı ayarı kapalı'
+      label: tr('main.on', 'Açık'),
+      detail: tr('main.quickSettingOff', 'Windows hızlı ayarı kapalı')
     };
   }
 
   return {
     enabled: false,
-    label: 'Açık',
-    detail: 'Windows hızlı ayarı kapalı'
+    label: tr('main.on', 'Açık'),
+    detail: tr('main.quickSettingOff', 'Windows hızlı ayarı kapalı')
   };
 }
 

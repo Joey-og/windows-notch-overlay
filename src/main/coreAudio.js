@@ -1,3 +1,4 @@
+const { tr } = require('./localize');
 const koffi = require('koffi');
 
 const ole32 = koffi.load('ole32.dll');
@@ -746,7 +747,7 @@ function getAudioSessions() {
     return {
       available: false,
       reason: 'no-device',
-      message: 'Ses çıkış cihazı bulunamadı. Kulaklık veya hoparlör bağlandığında liste kendiliğinden yenilenir.',
+      message: tr('main.audioOutputNotFound', 'Ses çıkış cihazı bulunamadı. Kulaklık veya hoparlör bağlandığında liste kendiliğinden yenilenir.'),
       sessions: []
     };
   }
@@ -804,7 +805,7 @@ function setAudioSessionVolume(sessionId, volume) {
   if (!matched) {
     return {
       ok: false,
-      message: 'Ses oturumu bulunamadı.'
+      message: tr('main.audioSessionNotFound', 'Ses oturumu bulunamadı.')
     };
   }
 
@@ -846,14 +847,14 @@ function setAudioSessionMuted(sessionId, muted) {
   if (!matched) {
     return {
       ok: false,
-      message: 'Ses oturumu bulunamadı.'
+      message: tr('main.audioSessionNotFound', 'Ses oturumu bulunamadı.')
     };
   }
 
   return {
     ok: true,
     session: matched,
-    message: nextMuted ? `${matched.name} sessize alındı` : `${matched.name} sesi açıldı`
+    message: nextMuted ? tr('main.sessionMuted', '{name} sessize alındı', { name: matched.name }) : tr('main.sessionUnmuted', '{name} sesi açıldı', { name: matched.name })
   };
 }
 

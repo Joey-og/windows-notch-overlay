@@ -48,7 +48,7 @@ app.whenReady().then(async () => {
     }
     await settle();
     await evaluate(`handleLiveActivity({ type: 'privacy', camera: [], microphone: ['Discord'] });`);
-    assert.equal(await evaluate('activeActivity.label'), 'Discord mikrofonunu kullanıyor');
+    assert.equal(await evaluate('activeActivity.label'), 'Discord is using your microphone');
     assert.equal(await evaluate('elements.privacyMicrophoneDot.hidden'), false);
     assert.equal(await evaluate('elements.privacyMicrophoneDot.querySelectorAll("svg").length'), 1);
     assert.equal(await evaluate('elements.activityLabelText.getAnimations()[0].effect.getTiming().iterations'), 1);
@@ -64,16 +64,16 @@ app.whenReady().then(async () => {
 
     await evaluate(`handleLiveActivity({ type: 'privacy', camera: [], microphone: [] });
       handleLiveActivity({ type: 'privacy', camera: ['Zoom'], microphone: ['Zoom', 'Discord'] });`);
-    assert.equal(await evaluate('activeActivity.label'), 'Zoom kameranı ve mikrofonunu kullanıyor');
+    assert.equal(await evaluate('activeActivity.label'), 'Zoom is using your camera and microphone');
     assert.equal(await evaluate('privacyQueue.length'), 1);
     await evaluate('hideLiveActivity()');
-    assert.equal(await evaluate('activeActivity.label'), 'Discord mikrofonunu kullanıyor');
+    assert.equal(await evaluate('activeActivity.label'), 'Discord is using your microphone');
     await evaluate(`handleLiveActivity({ type: 'privacy', camera: [], microphone: [] }); syncOverlayMode('controls');
       handleLiveActivity({ type: 'privacy', camera: ['Teams'], microphone: ['Teams'] });`);
     assert.equal(await evaluate('activeActivity'), null);
     assert.equal(await evaluate('privacyQueue.length'), 1);
     await evaluate(`syncOverlayMode('collapsed')`);
-    assert.equal(await evaluate('activeActivity.label'), 'Teams kameranı ve mikrofonunu kullanıyor');
+    assert.equal(await evaluate('activeActivity.label'), 'Teams is using your camera and microphone');
     await evaluate(`handleLiveActivity({ type: 'privacy', camera: [], microphone: [] });
       renderMetrics({cpu:{usage:34},gpu:{usage:76,temp:61},memory:{usage:48},activeWindow:{title:'Counter-Strike'},game:{processName:'cs2',fps:144}});
       syncGameState({active:true,processName:'cs2'});`);

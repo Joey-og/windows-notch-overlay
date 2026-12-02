@@ -14,7 +14,8 @@
     "test": "node --test",
     "build:media-helper": "dotnet publish src/helpers/media-session/MediaSessionHelper.csproj -c Release -r win-x64 --self-contained false -o src/helpers/media-session/publish",
     "build:notification-helper": "dotnet publish src/helpers/notifications/NotificationHelper.csproj -c Release -r win-x64 --self-contained false -o src/helpers/notifications/publish",
-    "build:helpers": "npm run build:media-helper && npm run build:notification-helper",
+    "build:chrome-dock-helper": "dotnet publish src/helpers/chrome-dock/ChromeDockHelper.csproj -c Release -r win-x64 --self-contained false -o src/helpers/chrome-dock/publish",
+    "build:helpers": "npm run build:media-helper && npm run build:notification-helper && npm run build:chrome-dock-helper",
     "build:win": "npm run build:helpers && electron-builder --win portable",
     "dist": "npm run build:helpers && electron-builder --win nsis",
     "record:demo": "electron scripts/record-demo.js"
@@ -55,11 +56,14 @@
       "!src/helpers/media-session/obj/**",
       "!src/helpers/notifications/bin/**",
       "!src/helpers/notifications/obj/**",
+      "!src/helpers/chrome-dock/bin/**",
+      "!src/helpers/chrome-dock/obj/**",
       "package.json"
     ],
     "asarUnpack": [
       "src/helpers/media-session/publish/**",
-      "src/helpers/notifications/publish/**"
+      "src/helpers/notifications/publish/**",
+      "src/helpers/chrome-dock/publish/**"
     ],
     "win": {
       "target": [

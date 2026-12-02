@@ -127,6 +127,19 @@ function getActiveWindowInfo() {
   };
 }
 
+function getForegroundWindowHandle() {
+  const hwnd = GetForegroundWindow();
+  if (!hwnd) {
+    return 0;
+  }
+
+  try {
+    return Number(koffi.address(hwnd));
+  } catch {
+    return 0;
+  }
+}
+
 function getWindowsByProcessName(processName) {
   const expectedName = String(processName || '').toLowerCase();
   const windows = [];
@@ -319,6 +332,7 @@ function isPrimaryMouseButtonDown() {
 module.exports = {
   broadcastSettingChange,
   getActiveWindowInfo,
+  getForegroundWindowHandle,
   getCapabilityUsers,
   getPowerStatus,
   getProcessPath,

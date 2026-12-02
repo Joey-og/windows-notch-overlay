@@ -1,3 +1,4 @@
+const { tr } = require('./localize');
 const os = require('node:os');
 const koffi = require('koffi');
 
@@ -46,10 +47,10 @@ async function cleanRam() {
     before,
     after,
     message: freedMb > 0
-      ? `RAM temizlendi. Yaklaşık ${freedMb} MB boşaltıldı.`
+      ? tr('main.ramCleaned', 'RAM temizlendi. Yaklaşık {mb} MB boşaltıldı.', { mb: freedMb })
       : trimmed > 0
-        ? 'Uygulamanın çalışma kümesi sıkıştırıldı; ek boş alan görünmeyebilir.'
-        : 'RAM temizleme bu oturumda sınırlı sonuç verdi.'
+        ? tr('main.ramCleanedWorkingSet', 'Uygulamanın çalışma kümesi sıkıştırıldı; ek boş alan görünmeyebilir.')
+        : tr('main.ramCleanLimited', 'RAM temizleme bu oturumda sınırlı sonuç verdi.')
   };
 }
 

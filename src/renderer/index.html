@@ -16,7 +16,7 @@
           <div id="dateCompact" class="date-compact">--.--.----</div>
         </div>
         <div id="contentExtras" class="content-extras" hidden></div>
-        <div id="gameCompact" class="game-compact" aria-label="Oyun performansı" hidden></div>
+        <div id="gameCompact" class="game-compact" aria-label="Oyun performansı" data-i18n-aria-label="ui.gamePerformance" hidden></div>
         <div id="alarmCompact" class="alarm-compact" hidden>
           <div id="alarmCompactName" class="alarm-compact-name">Alarm</div>
           <div id="alarmCompactTime" class="alarm-compact-time">--:--</div>
@@ -28,13 +28,44 @@
           <span id="activityValue" class="activity-value"></span>
         </div>
         <div id="privacyDots" class="privacy-dots" hidden>
-          <span id="privacyCameraDot" class="privacy-dot is-camera" role="img" aria-label="Kamera kullanımda" hidden></span>
-          <span id="privacyMicrophoneDot" class="privacy-dot is-microphone" role="img" aria-label="Mikrofon kullanımda" hidden></span>
+          <span id="privacyCameraDot" class="privacy-dot is-camera" role="img" aria-label="Kamera kullanımda" hidden data-i18n-aria-label="ui.cameraInUse"></span>
+          <span id="privacyMicrophoneDot" class="privacy-dot is-microphone" role="img" aria-label="Mikrofon kullanımda" hidden data-i18n-aria-label="ui.microphoneInUse"></span>
+        </div>
+      </section>
+
+      <section id="dockedStrip" class="docked-strip" hidden>
+        <div class="docked-eq" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        <div class="docked-info">
+          <span id="dockedTitle" class="docked-title"></span>
+          <span id="dockedClock" class="docked-clock">--:--</span>
+        </div>
+        <div class="docked-controls">
+          <button class="docked-control" type="button" data-media="previous" title="Önceki" aria-label="Önceki" data-i18n-title="ui.previous" data-i18n-aria-label="ui.previous">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m19 20-10-8 10-8v16Z" />
+              <path d="M5 19V5" />
+            </svg>
+          </button>
+          <button class="docked-control primary" type="button" data-media="playPause" data-state="play" title="Oynat" aria-label="Oynat">
+            <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 5v14l11-7-11-7Z" />
+            </svg>
+            <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M10 4H6v16h4V4Z" />
+              <path d="M18 4h-4v16h4V4Z" />
+            </svg>
+          </button>
+          <button class="docked-control" type="button" data-media="next" title="Sonraki" aria-label="Sonraki" data-i18n-title="ui.next" data-i18n-aria-label="ui.next">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m5 4 10 8-10 8V4Z" />
+              <path d="M19 5v14" />
+            </svg>
+          </button>
         </div>
       </section>
 
       <section class="expanded-panel">
-        <section id="controlCenter" class="control-center" aria-label="Kontrol merkezi">
+        <section id="controlCenter" class="control-center" aria-label="Kontrol merkezi" data-i18n-aria-label="ui.controlCenter">
           <header class="dynamic-topbar">
             <div class="mini-clock">
               <div id="timeFull" class="time-full">--:--:--</div>
@@ -51,7 +82,7 @@
                   <rect x="11.5" y="11" width="7" height="5.5" rx="1.2" />
                 </svg>
               </button>
-              <button class="settings-button" data-open-settings title="Ayarlar" aria-label="Ayarlar">
+              <button class="settings-button" data-open-settings title="Ayarlar" aria-label="Ayarlar" data-i18n-aria-label="ui.settings" data-i18n-title="ui.settings">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" />
                   <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 0 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1A2 2 0 0 1 4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.3 7A2 2 0 0 1 7.1 4.2l.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.6V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1A2 2 0 0 1 19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.1a2 2 0 0 1 0 4H21a1.7 1.7 0 0 0-1.6 1Z" />
@@ -60,14 +91,14 @@
             </div>
           </header>
 
-          <section class="status-strip" data-setting-visibility="showStatus" aria-label="Durum">
+          <section class="status-strip" data-setting-visibility="showStatus" aria-label="Durum" data-i18n-aria-label="ui.status">
             <span id="cpuValue">CPU --%</span>
             <span id="gpuValue">GPU --%</span>
             <span id="ramValue">RAM --%</span>
             <span id="activeWindow">Uygulama bekleniyor</span>
           </section>
 
-          <section id="alarmStage" class="alarm-stage" aria-label="Alarm" hidden>
+          <section id="alarmStage" class="alarm-stage" aria-label="Alarm" hidden data-i18n-aria-label="ui.alarm">
             <div class="alarm-stage-icon">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <circle cx="12" cy="13" r="7" />
@@ -75,16 +106,16 @@
               </svg>
             </div>
             <div class="alarm-stage-detail">
-              <div class="alarm-stage-label">Alarm</div>
+              <div class="alarm-stage-label" data-i18n="ui.alarm">Alarm</div>
               <div id="alarmStageName" class="alarm-stage-name">Alarm</div>
               <div id="alarmStageTime" class="alarm-stage-time">--:--</div>
               <div id="alarmStageRemaining" class="alarm-stage-remaining">1 dk içinde kapanır</div>
             </div>
-            <button class="alarm-dismiss" data-dismiss-alarm>Alarmı kapat</button>
+            <button class="alarm-dismiss" data-dismiss-alarm data-i18n="ui.dismissAlarm">Alarmı kapat</button>
           </section>
 
           <!-- İçerik mediaPlayer.js tarafından oluşturulur; aynı bileşen ayrı medya penceresinde de kullanılır. -->
-          <section id="mediaStage" class="media-stage" aria-label="Medya görünümü" hidden></section>
+          <section id="mediaStage" class="media-stage" aria-label="Medya görünümü" data-i18n-aria-label="ui.mediaView" hidden></section>
 
           <!-- Screen video is temporarily disabled.
           <section id="videoStage" class="video-stage" aria-label="Ekran içi video" hidden>
@@ -104,7 +135,7 @@
           </section>
           -->
 
-          <section class="menu-carousel" aria-label="Hızlı menüler">
+          <section class="menu-carousel" aria-label="Hızlı menüler" data-i18n-aria-label="ui.quickMenus">
             <div id="menuPages" class="menu-pages"></div>
           </section>
 
@@ -112,7 +143,7 @@
 
           <footer data-setting-visibility="showMedia">
             <div class="media-mini">
-              <button class="media-control-button" data-media="previous" title="Önceki" aria-label="Önceki">
+              <button class="media-control-button" data-media="previous" title="Önceki" aria-label="Önceki" data-i18n-aria-label="ui.previous" data-i18n-title="ui.previous">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="m19 20-10-8 10-8v16Z" />
                   <path d="M5 19V5" />
@@ -127,7 +158,7 @@
                   <path d="M18 4h-4v16h4V4Z" />
                 </svg>
               </button>
-              <button class="media-control-button" data-media="next" title="Sonraki" aria-label="Sonraki">
+              <button class="media-control-button" data-media="next" title="Sonraki" aria-label="Sonraki" data-i18n-aria-label="ui.next" data-i18n-title="ui.next">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="m5 4 10 8-10 8V4Z" />
                   <path d="M19 5v14" />
@@ -153,9 +184,9 @@
           </footer>
         </section>
 
-          <section id="toolPanel" class="tool-panel" aria-label="Hızlı araç" hidden>
+          <section id="toolPanel" class="tool-panel" aria-label="Hızlı araç" hidden data-i18n-aria-label="ui.quickTool">
           <header class="tool-header">
-            <button class="back-button" data-close-tool title="Kontrol merkezine dön" aria-label="Kontrol merkezine dön">
+            <button class="back-button" data-close-tool title="Kontrol merkezine dön" aria-label="Kontrol merkezine dön" data-i18n-aria-label="ui.backToControlCenter" data-i18n-title="ui.backToControlCenter">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="m15 18-6-6 6-6" />
               </svg>
@@ -164,7 +195,7 @@
               <h1 id="toolTitle">Araç</h1>
               <span id="toolSubtitle">Çentik içi işlem</span>
             </div>
-            <button id="toolHeaderAction" class="icon-action tool-header-action" type="button" hidden title="Yenile" aria-label="Yenile">
+            <button id="toolHeaderAction" class="icon-action tool-header-action" type="button" hidden title="Yenile" aria-label="Yenile" data-i18n-aria-label="ui.refresh" data-i18n-title="ui.refresh">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M21 12a9 9 0 0 1-15.5 6.3L3 16" />
                 <path d="M3 21v-5h5" />
@@ -177,33 +208,33 @@
           <section class="tool-view" data-tool-view="alarm" hidden>
             <form id="alarmForm" class="tool-form">
               <label>
-                <span>İsim</span>
-                <input id="alarmName" name="name" type="text" maxlength="32" autocomplete="off" placeholder="Alarm" />
+                <span data-i18n="ui.name">İsim</span>
+                <input id="alarmName" name="name" type="text" maxlength="32" autocomplete="off" placeholder="Alarm"  data-i18n-placeholder="ui.alarm"/>
               </label>
               <label>
-                <span>Saat</span>
+                <span data-i18n="ui.time">Saat</span>
                 <input id="alarmDuration" name="time" type="time" step="60" required />
               </label>
               <label>
-                <span>Tekrar</span>
+                <span data-i18n="ui.repeat">Tekrar</span>
                 <select id="alarmRepeat" name="repeat">
-                  <option value="none">Tek sefer</option>
-                  <option value="daily">Her gün</option>
+                  <option value="none" data-i18n="ui.once">Tek sefer</option>
+                  <option value="daily" data-i18n="ui.everyDay">Her gün</option>
                 </select>
               </label>
               <label class="tool-check">
-                <span>Durum</span>
+                <span data-i18n="ui.status">Durum</span>
                 <input id="alarmEnabled" name="enabled" type="checkbox" checked />
               </label>
-              <button class="primary-action" type="submit">Alarm ekle</button>
+              <button class="primary-action" type="submit" data-i18n="ui.addAlarm">Alarm ekle</button>
             </form>
             <div id="alarmList" class="alarm-list"></div>
           </section>
 
           <section class="tool-view" data-tool-view="search" hidden>
             <form id="searchForm" class="search-form">
-              <input id="searchInput" type="search" autocomplete="off" placeholder="Ara veya adres yaz" />
-              <button class="primary-action" type="submit">Ara</button>
+              <input id="searchInput" type="search" autocomplete="off" placeholder="Ara veya adres yaz"  data-i18n-placeholder="ui.searchOrAddress"/>
+              <button class="primary-action" type="submit" data-i18n="ui.search">Ara</button>
             </form>
           </section>
 
@@ -212,21 +243,21 @@
               <div class="pomodoro-time" id="pomodoroTime">25:00</div>
               <div class="pomodoro-mode" id="pomodoroMode">Odak</div>
               <div class="pomodoro-actions">
-                <button class="primary-action" type="button" data-pomodoro-toggle>Başlat</button>
-                <button class="inline-action" type="button" data-pomodoro-reset>Sıfırla</button>
+                <button class="primary-action" type="button" data-pomodoro-toggle data-i18n="ui.start">Başlat</button>
+                <button class="inline-action" type="button" data-pomodoro-reset data-i18n="ui.reset">Sıfırla</button>
               </div>
               <div class="pomodoro-presets">
                 <button type="button" data-pomodoro-preset="25">25</button>
                 <button type="button" data-pomodoro-preset="45">45</button>
-                <button type="button" data-pomodoro-break>5 dk mola</button>
+                <button type="button" data-pomodoro-break data-i18n="ui.fiveMinBreak">5 dk mola</button>
               </div>
             </div>
           </section>
 
           <section class="tool-view" data-tool-view="notes" hidden>
             <form id="noteForm" class="note-form">
-              <input id="noteInput" type="text" maxlength="120" autocomplete="off" placeholder="Kısa not" />
-              <button class="primary-action" type="submit">Ekle</button>
+              <input id="noteInput" type="text" maxlength="120" autocomplete="off" placeholder="Kısa not"  data-i18n-placeholder="ui.shortNote"/>
+              <button class="primary-action" type="submit" data-i18n="ui.add">Ekle</button>
             </form>
             <div id="notesList" class="notes-list"></div>
           </section>
@@ -236,17 +267,17 @@
               <div class="tool-card-head">
                 <span class="tool-card-icon" data-fa-icon="brightness" aria-hidden="true"></span>
                 <div class="tool-card-copy">
-                  <strong>Ekran parlaklığı</strong>
+                  <strong data-i18n="ui.screenBrightness">Ekran parlaklığı</strong>
                   <span id="brightnessMessage" class="brightness-message">Ekran parlaklığı okunuyor.</span>
                 </div>
                 <span id="brightnessValue" class="brightness-value">--%</span>
               </div>
               <div class="tool-range-row">
                 <span class="tool-range-end" data-fa-icon="ui-sun-low" aria-hidden="true"></span>
-                <input id="brightnessSlider" class="tool-range" type="range" min="0" max="100" step="1" value="50" aria-label="Parlaklık" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" />
+                <input id="brightnessSlider" class="tool-range" type="range" min="0" max="100" step="1" value="50" aria-label="Parlaklık" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"  data-i18n-aria-label="ui.brightness"/>
                 <span class="tool-range-end" data-fa-icon="brightness" aria-hidden="true"></span>
               </div>
-              <div class="tool-chip-row" role="group" aria-label="Hazır parlaklık seviyeleri">
+              <div class="tool-chip-row" role="group" aria-label="Hazır parlaklık seviyeleri" data-i18n-aria-label="ui.presetBrightnessLevels">
                 <button class="tool-chip" type="button" data-brightness-preset="25">%25</button>
                 <button class="tool-chip" type="button" data-brightness-preset="50">%50</button>
                 <button class="tool-chip" type="button" data-brightness-preset="75">%75</button>
@@ -259,20 +290,20 @@
             <div class="ram-cleaner-panel">
               <div class="ram-cleaner-stats">
                 <div>
-                  <span>Kullanım</span>
+                  <span data-i18n="ui.usage">Kullanım</span>
                   <strong id="ramCleanUsage">--%</strong>
                 </div>
                 <div>
-                  <span>Kullanılan</span>
+                  <span data-i18n="ui.used">Kullanılan</span>
                   <strong id="ramCleanUsed">-- MB</strong>
                 </div>
                 <div>
-                  <span>Boş</span>
+                  <span data-i18n="ui.free">Boş</span>
                   <strong id="ramCleanFree">-- MB</strong>
                 </div>
               </div>
               <p id="ramCleanMessage" class="ram-cleaner-message">Boşaltılabilir çalışma belleklerini temizler.</p>
-              <button id="ramCleanButton" class="primary-action" type="button" data-clean-ram>RAM temizle</button>
+              <button id="ramCleanButton" class="primary-action" type="button" data-clean-ram data-i18n="ui.cleanRam">RAM temizle</button>
             </div>
           </section>
 
@@ -288,14 +319,14 @@
                   <strong id="focusState">Durum okunuyor</strong>
                   <span id="focusDetail">Windows bildirim anahtarı kontrol ediliyor.</span>
                 </div>
-                <button class="switch" type="button" data-focus-toggle aria-label="Rahatsız etmeyin"></button>
+                <button class="switch" type="button" data-focus-toggle aria-label="Rahatsız etmeyin" data-i18n-aria-label="ui.doNotDisturb"></button>
               </div>
             </div>
             <button class="tool-link-row" type="button" data-focus-settings>
               <span class="tool-link-icon" data-fa-icon="ui-gear" aria-hidden="true"></span>
               <span class="tool-link-copy">
-                <strong>Bildirim ayarları</strong>
-                <span>Windows odaklanma ve bildirim ayarlarını aç</span>
+                <strong data-i18n="ui.notificationSettings">Bildirim ayarları</strong>
+                <span data-i18n="ui.openFocusSettings">Windows odaklanma ve bildirim ayarlarını aç</span>
               </span>
               <span class="tool-link-chevron" data-fa-icon="ui-chevron-right" aria-hidden="true"></span>
             </button>
@@ -311,8 +342,8 @@
 
           <section class="tool-view" data-tool-view="weather" hidden>
             <form class="weather-form" data-weather-form>
-              <input id="weatherCity" type="search" autocomplete="off" placeholder="Şehir" />
-              <button class="primary-action" type="submit">Yenile</button>
+              <input id="weatherCity" type="search" autocomplete="off" placeholder="Şehir"  data-i18n-placeholder="ui.city"/>
+              <button class="primary-action" type="submit" data-i18n="ui.refresh">Yenile</button>
             </form>
             <div id="weatherSummary" class="weather-summary"></div>
             <div id="weatherForecast" class="weather-forecast"></div>
@@ -327,43 +358,43 @@
           </section>
         </section>
 
-        <section id="settingsPanel" class="settings-panel" aria-label="Uygulama ayarları" hidden>
-          <aside class="settings-sidebar" aria-label="Ayar bölümleri">
+        <section id="settingsPanel" class="settings-panel" aria-label="Uygulama ayarları" hidden data-i18n-aria-label="ui.appSettings">
+          <aside class="settings-sidebar" aria-label="Ayar bölümleri" data-i18n-aria-label="ui.settingsSections">
             <div class="settings-sidebar-top">
-              <div class="settings-title">Ayarlar</div>
+              <div class="settings-title" data-i18n="ui.settings">Ayarlar</div>
             </div>
             <nav class="settings-nav-list">
               <button class="settings-nav is-current" type="button" data-settings-section="general">
                 <span class="settings-nav-icon" data-fa-icon="nav-general" aria-hidden="true"></span>
-                <span class="settings-nav-label">Genel</span>
+                <span class="settings-nav-label" data-i18n="settings.general">Genel</span>
               </button>
               <button class="settings-nav" type="button" data-settings-section="content">
                 <span class="settings-nav-icon" data-fa-icon="nav-content" aria-hidden="true"></span>
-                <span class="settings-nav-label">İndirmeler</span>
+                <span class="settings-nav-label" data-i18n="settings.content">İndirmeler</span>
               </button>
               <button class="settings-nav" type="button" data-settings-section="theme">
                 <span class="settings-nav-icon" data-fa-icon="nav-theme" aria-hidden="true"></span>
-                <span class="settings-nav-label">Tema</span>
+                <span class="settings-nav-label" data-i18n="settings.theme">Tema</span>
               </button>
               <button class="settings-nav" type="button" data-settings-section="quick">
                 <span class="settings-nav-icon" data-fa-icon="nav-quick" aria-hidden="true"></span>
-                <span class="settings-nav-label">Hızlı menüler</span>
+                <span class="settings-nav-label" data-i18n="ui.quickMenus">Hızlı menüler</span>
               </button>
               <button class="settings-nav" type="button" data-settings-section="external">
                 <span class="settings-nav-icon" data-fa-icon="nav-external" aria-hidden="true"></span>
-                <span class="settings-nav-label">Harici</span>
+                <span class="settings-nav-label" data-i18n="settings.external">Harici</span>
               </button>
               <button class="settings-nav" type="button" data-settings-section="privacy">
                 <span class="settings-nav-icon" data-fa-icon="nav-privacy" aria-hidden="true"></span>
-                <span class="settings-nav-label">Gizlilik</span>
+                <span class="settings-nav-label" data-i18n="settings.privacy">Gizlilik</span>
               </button>
               <button class="settings-nav" type="button" data-settings-section="system">
                 <span class="settings-nav-icon" data-fa-icon="nav-system" aria-hidden="true"></span>
-                <span class="settings-nav-label">Sistem</span>
+                <span class="settings-nav-label" data-i18n="settings.system">Sistem</span>
               </button>
               <button class="settings-nav" type="button" data-settings-section="about">
                 <span class="settings-nav-icon" data-fa-icon="nav-about" aria-hidden="true"></span>
-                <span class="settings-nav-label">Hakkında</span>
+                <span class="settings-nav-label" data-i18n="settings.about">Hakkında</span>
               </button>
             </nav>
           </aside>
@@ -372,8 +403,8 @@
             <header class="settings-header">
               <h1 id="settingsHeading">Genel</h1>
               <div class="settings-header-actions">
-                <input id="settingsSearchInput" class="settings-search" type="search" autocomplete="off" placeholder="Ayarları ara" aria-label="Ayarları ara" />
-                <button class="settings-close" type="button" data-close-settings title="Kapat" aria-label="Kapat">
+                <input id="settingsSearchInput" class="settings-search" type="search" autocomplete="off" placeholder="Ayarları ara" aria-label="Ayarları ara"  data-i18n-aria-label="ui.searchSettings" data-i18n-placeholder="ui.searchSettings"/>
+                <button class="settings-close" type="button" data-close-settings title="Kapat" aria-label="Kapat" data-i18n-aria-label="ui.close" data-i18n-title="ui.close">
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M18 6 6 18" />
                     <path d="m6 6 12 12" />
@@ -387,58 +418,58 @@
                 <div class="settings-list">
                   <div class="settings-row">
                     <div>
-                      <strong>Dil</strong>
-                      <span>Uygulama dilini seç.</span>
+                      <strong data-i18n="ui.language">Dil</strong>
+                      <span data-i18n="ui.languageHint">Uygulama dilini seç.</span>
                     </div>
-                    <select id="languageSelect" class="settings-select compact-select" aria-label="Dil seç"></select>
+                    <select id="languageSelect" class="settings-select compact-select" aria-label="Dil seç" data-i18n-aria-label="ui.selectLanguage"></select>
                   </div>
                   <div class="settings-row">
                     <div>
-                      <strong>Durum metrikleri</strong>
-                      <span>CPU, GPU, RAM ve aktif pencere satırını göster.</span>
+                      <strong data-i18n="ui.statusMetrics">Durum metrikleri</strong>
+                      <span data-i18n="ui.statusMetricsHint">CPU, GPU, RAM ve aktif pencere satırını göster.</span>
                     </div>
-                    <button class="switch" data-setting-toggle="appearance.showStatus" aria-label="Durum metrikleri"></button>
+                    <button class="switch" data-setting-toggle="appearance.showStatus" aria-label="Durum metrikleri" data-i18n-aria-label="ui.statusMetrics"></button>
                   </div>
                   <div class="settings-row">
                     <div>
-                      <strong>Medya satırı</strong>
-                      <span>Oynat/durdur, ileri ve geri kontrollerini göster.</span>
+                      <strong data-i18n="ui.mediaRow">Medya satırı</strong>
+                      <span data-i18n="ui.mediaRowHint">Oynat/durdur, ileri ve geri kontrollerini göster.</span>
                     </div>
-                    <button class="switch" data-setting-toggle="appearance.showMedia" aria-label="Medya satırı"></button>
+                    <button class="switch" data-setting-toggle="appearance.showMedia" aria-label="Medya satırı" data-i18n-aria-label="ui.mediaRow"></button>
                   </div>
                   <div class="settings-row">
                     <div>
-                      <strong>Saniyeli saat</strong>
-                      <span>Kapalı görünümde saniyeyi de göster.</span>
+                      <strong data-i18n="ui.clockWithSeconds">Saniyeli saat</strong>
+                      <span data-i18n="ui.clockWithSecondsHint">Kapalı görünümde saniyeyi de göster.</span>
                     </div>
-                    <button class="switch" data-setting-toggle="appearance.compactSeconds" aria-label="Saniyeli saat"></button>
+                    <button class="switch" data-setting-toggle="appearance.compactSeconds" aria-label="Saniyeli saat" data-i18n-aria-label="ui.clockWithSeconds"></button>
                   </div>
                   <div class="settings-row">
                     <div>
-                      <strong>Boşta saydamlaşma</strong>
-                      <span>Kapalı çentiği, üzerine gelinmediğinde belirli bir süre sonra saydamlaştır.</span>
+                      <strong data-i18n="ui.idleFade">Boşta saydamlaşma</strong>
+                      <span data-i18n="ui.idleFadeHint">Kapalı çentiği, üzerine gelinmediğinde belirli bir süre sonra saydamlaştır.</span>
                     </div>
-                    <button class="switch" data-setting-toggle="appearance.transparentCompactStrip" aria-label="Boşta saydamlaşma"></button>
+                    <button class="switch" data-setting-toggle="appearance.transparentCompactStrip" aria-label="Boşta saydamlaşma" data-i18n-aria-label="ui.idleFade"></button>
                   </div>
                   <div class="settings-row" data-idle-transparency-option>
                     <div>
-                      <strong>Saydamlaşma gecikmesi</strong>
-                      <span>Son hover hareketinden sonra ne kadar bekleneceğini seç.</span>
+                      <strong data-i18n="ui.fadeDelay">Saydamlaşma gecikmesi</strong>
+                      <span data-i18n="ui.fadeDelayHint">Son hover hareketinden sonra ne kadar bekleneceğini seç.</span>
                     </div>
-                    <select class="settings-select compact-select" data-setting-select="appearance.compactIdleDelaySeconds" aria-label="Saydamlaşma gecikmesi">
-                      <option value="3">3 saniye</option>
-                      <option value="5">5 saniye</option>
-                      <option value="10">10 saniye</option>
-                      <option value="30">30 saniye</option>
+                    <select class="settings-select compact-select" data-setting-select="appearance.compactIdleDelaySeconds" aria-label="Saydamlaşma gecikmesi" data-i18n-aria-label="ui.fadeDelay">
+                      <option value="3" data-i18n="ui.seconds3">3 saniye</option>
+                      <option value="5" data-i18n="ui.seconds5">5 saniye</option>
+                      <option value="10" data-i18n="ui.seconds10">10 saniye</option>
+                      <option value="30" data-i18n="ui.seconds30">30 saniye</option>
                     </select>
                   </div>
                   <div class="settings-row settings-row-stack" data-idle-transparency-option>
                     <div>
-                      <strong>Arka plan görünürlüğü</strong>
-                      <span>Düşük değer, çentiğin arkasındaki içeriğin daha net görünmesini sağlar.</span>
+                      <strong data-i18n="ui.backgroundVisibility">Arka plan görünürlüğü</strong>
+                      <span data-i18n="ui.backgroundVisibilityHint">Düşük değer, çentiğin arkasındaki içeriğin daha net görünmesini sağlar.</span>
                     </div>
                     <div class="corner-radius-control">
-                      <span class="corner-radius-label">Daha saydam</span>
+                      <span class="corner-radius-label" data-i18n="ui.moreTransparent">Daha saydam</span>
                       <input
                         id="compactIdleOpacityRange"
                         class="corner-radius-range"
@@ -449,66 +480,66 @@
                         value="45"
                         data-setting-range="appearance.compactIdleOpacity"
                         aria-label="Arka plan görünürlüğü"
-                      />
-                      <span class="corner-radius-label">Daha belirgin</span>
+                       data-i18n-aria-label="ui.backgroundVisibility"/>
+                      <span class="corner-radius-label" data-i18n="ui.moreVisible">Daha belirgin</span>
                       <output id="compactIdleOpacityValue" class="corner-radius-value" for="compactIdleOpacityRange">45%</output>
                     </div>
                   </div>
                   <div class="settings-row" data-idle-transparency-option>
                     <div>
-                      <strong>Saat ve tarihi de saydamlaştır</strong>
-                      <span>Rakamları, çentik arka planıyla birlikte aynı görünürlük seviyesine indir.</span>
+                      <strong data-i18n="ui.fadeClockToo">Saat ve tarihi de saydamlaştır</strong>
+                      <span data-i18n="ui.fadeClockTooHint">Rakamları, çentik arka planıyla birlikte aynı görünürlük seviyesine indir.</span>
                     </div>
-                    <button class="switch" data-setting-toggle="appearance.compactIdleFadeText" aria-label="Saat ve tarihi de saydamlaştır"></button>
+                    <button class="switch" data-setting-toggle="appearance.compactIdleFadeText" aria-label="Saat ve tarihi de saydamlaştır" data-i18n-aria-label="ui.fadeClockToo"></button>
                   </div>
                   <div class="settings-row">
                     <div>
-                      <strong>Ayar modu</strong>
-                      <span>Kompakt mod daha az seçenek, gelişmiş mod tüm panelleri gösterir.</span>
+                      <strong data-i18n="ui.settingsMode">Ayar modu</strong>
+                      <span data-i18n="ui.settingsModeHint">Kompakt mod daha az seçenek, gelişmiş mod tüm panelleri gösterir.</span>
                     </div>
-                    <select class="settings-select compact-select" data-setting-select="appearance.settingsMode" aria-label="Ayar modu">
-                      <option value="compact">Kompakt</option>
-                      <option value="advanced">Gelişmiş</option>
+                    <select class="settings-select compact-select" data-setting-select="appearance.settingsMode" aria-label="Ayar modu" data-i18n-aria-label="ui.settingsMode">
+                      <option value="compact" data-i18n="ui.compact">Kompakt</option>
+                      <option value="advanced" data-i18n="ui.advanced">Gelişmiş</option>
                     </select>
                   </div>
                   <div class="settings-row" data-advanced-setting>
                     <div>
-                      <strong>Medya kaynağı</strong>
-                      <span>Spotify önceliği veya aktif Windows medya oturumu seçilebilir.</span>
+                      <strong data-i18n="ui.mediaSource">Medya kaynağı</strong>
+                      <span data-i18n="ui.mediaSourceHint">Spotify önceliği veya aktif Windows medya oturumu seçilebilir.</span>
                     </div>
-                    <select class="settings-select compact-select" data-setting-select="appearance.mediaSource" aria-label="Medya kaynağı">
-                      <option value="spotify">Spotify öncelikli</option>
-                      <option value="active">Aktif oturum</option>
-                      <option value="any">Herhangi medya</option>
+                    <select class="settings-select compact-select" data-setting-select="appearance.mediaSource" aria-label="Medya kaynağı" data-i18n-aria-label="ui.mediaSource">
+                      <option value="spotify" data-i18n="ui.spotifyFirst">Spotify öncelikli</option>
+                      <option value="active" data-i18n="ui.activeSession">Aktif oturum</option>
+                      <option value="any" data-i18n="ui.anyMedia">Herhangi medya</option>
                     </select>
                   </div>
                   <div class="settings-row" data-advanced-setting>
                     <div>
-                      <strong>Alarm sesi</strong>
-                      <span>Çentik içi alarm uyarısı için ses karakteri.</span>
+                      <strong data-i18n="ui.alarmSound">Alarm sesi</strong>
+                      <span data-i18n="ui.alarmSoundHint">Çentik içi alarm uyarısı için ses karakteri.</span>
                     </div>
-                    <select class="settings-select compact-select" data-setting-select="appearance.alarmTone" aria-label="Alarm sesi">
-                      <option value="classic">Klasik</option>
-                      <option value="soft">Yumuşak</option>
-                      <option value="urgent">Acil</option>
+                    <select class="settings-select compact-select" data-setting-select="appearance.alarmTone" aria-label="Alarm sesi" data-i18n-aria-label="ui.alarmSound">
+                      <option value="classic" data-i18n="ui.classic">Klasik</option>
+                      <option value="soft" data-i18n="ui.soft">Yumuşak</option>
+                      <option value="urgent" data-i18n="ui.urgent">Acil</option>
                     </select>
                   </div>
                   <div class="settings-row settings-row-stack">
                     <div>
-                      <strong>Ayarları açma biçimi</strong>
-                      <span>Ayarlar çentik içinde veya ayrı pencerede açılabilir.</span>
+                      <strong data-i18n="ui.settingsOpenMode">Ayarları açma biçimi</strong>
+                      <span data-i18n="ui.settingsOpenModeHint">Ayarlar çentik içinde veya ayrı pencerede açılabilir.</span>
                     </div>
-                    <div class="segmented-control" aria-label="Ayarları açma biçimi">
-                      <button type="button" data-setting-value="system.settingsOpenMode" data-value="overlay">Uygulama içi</button>
-                      <button type="button" data-setting-value="system.settingsOpenMode" data-value="window">Ayrı pencere</button>
+                    <div class="segmented-control" aria-label="Ayarları açma biçimi" data-i18n-aria-label="ui.settingsOpenMode">
+                      <button type="button" data-setting-value="system.settingsOpenMode" data-value="overlay" data-i18n="ui.inApp">Uygulama içi</button>
+                      <button type="button" data-setting-value="system.settingsOpenMode" data-value="window" data-i18n="ui.separateWindow">Ayrı pencere</button>
                     </div>
                   </div>
                   <div class="settings-row">
                     <div>
-                      <strong>Windows ile başlat</strong>
-                      <span>Oturum açıldığında çentiği otomatik başlat.</span>
+                      <strong data-i18n="ui.startWithWindows">Windows ile başlat</strong>
+                      <span data-i18n="ui.startWithWindowsHint">Oturum açıldığında çentiği otomatik başlat.</span>
                     </div>
-                    <button class="switch" data-setting-toggle="system.startWithWindows" aria-label="Windows ile başlat"></button>
+                    <button class="switch" data-setting-toggle="system.startWithWindows" aria-label="Windows ile başlat" data-i18n-aria-label="ui.startWithWindows"></button>
                   </div>
                 </div>
               </section>
@@ -517,23 +548,20 @@
                 <div class="settings-list">
                   <div class="settings-row settings-row-stack theme-group">
                     <div>
-                      <strong>Tema</strong>
-                      <span>Uygulama temasını seç</span>
+                      <strong data-i18n="settings.theme">Tema</strong>
+                      <span data-i18n="ui.chooseTheme">Uygulama temasını seç</span>
                     </div>
-                    <div class="theme-grid" aria-label="Tema önizlemeleri">
-                      <button class="theme-choice" type="button" data-setting-value="appearance.colorTheme" data-value="default" title="Nusa" aria-label="Nusa">
+                    <div class="theme-grid" aria-label="Tema önizlemeleri" data-i18n-aria-label="ui.themePreviews">
+                      <button class="theme-choice" type="button" data-setting-value="appearance.colorTheme" data-value="default" title="Gece" aria-label="Gece" data-i18n-aria-label="ui.themeMidnight" data-i18n-title="ui.themeMidnight">
                         <span data-theme-preview="default"></span>
                       </button>
-                      <button class="theme-choice" type="button" data-setting-value="appearance.colorTheme" data-value="midnight" title="Gece" aria-label="Gece">
-                        <span data-theme-preview="midnight"></span>
-                      </button>
-                      <button class="theme-choice" type="button" data-setting-value="appearance.colorTheme" data-value="light" title="Açık" aria-label="Açık">
+                      <button class="theme-choice" type="button" data-setting-value="appearance.colorTheme" data-value="light" title="Açık" aria-label="Açık" data-i18n-aria-label="ui.themeLight" data-i18n-title="ui.themeLight">
                         <span data-theme-preview="light"></span>
                       </button>
-                      <button class="theme-choice" type="button" data-setting-value="appearance.colorTheme" data-value="slate" title="Grafit" aria-label="Grafit">
+                      <button class="theme-choice" type="button" data-setting-value="appearance.colorTheme" data-value="slate" title="Grafit" aria-label="Grafit" data-i18n-aria-label="ui.themeSlate" data-i18n-title="ui.themeSlate">
                         <span data-theme-preview="slate"></span>
                       </button>
-                      <button class="theme-choice" type="button" data-setting-value="appearance.colorTheme" data-value="contrast" title="Kontrast" aria-label="Kontrast">
+                      <button class="theme-choice" type="button" data-setting-value="appearance.colorTheme" data-value="contrast" title="Kontrast" aria-label="Kontrast" data-i18n-aria-label="ui.themeContrast" data-i18n-title="ui.themeContrast">
                         <span data-theme-preview="contrast"></span>
                       </button>
                       <button class="theme-choice" type="button" data-setting-value="appearance.colorTheme" data-value="forest" title="Forest" aria-label="Forest">
@@ -542,7 +570,7 @@
                       <button class="theme-choice" type="button" data-setting-value="appearance.colorTheme" data-value="ruby" title="Ruby" aria-label="Ruby">
                         <span data-theme-preview="ruby"></span>
                       </button>
-                      <button class="theme-choice theme-custom-icon" type="button" data-open-custom-theme title="Özelleştir" aria-label="Tema özelleştir">
+                      <button class="theme-choice theme-custom-icon" type="button" data-open-custom-theme title="Özelleştir" aria-label="Tema özelleştir" data-i18n-aria-label="ui.customizeTheme" data-i18n-title="ui.customize">
                         <span data-theme-preview="custom"></span>
                         <svg viewBox="0 0 24 24" aria-hidden="true">
                           <circle cx="13.5" cy="6.5" r="1.5" />
@@ -556,55 +584,55 @@
                   </div>
                   <div class="settings-row settings-row-stack">
                     <div>
-                      <strong>Accent Rengi</strong>
-                      <span>Tema vurgu rengini seç</span>
+                      <strong data-i18n="ui.accentColorTitle">Accent Rengi</strong>
+                      <span data-i18n="ui.chooseAccent">Tema vurgu rengini seç</span>
                     </div>
-                    <div class="accent-swatch-row" role="listbox" aria-label="Accent rengi">
-                      <button type="button" class="accent-swatch" data-accent-preset="#a78bfa" style="--swatch:#a78bfa" aria-label="Mor"></button>
-                      <button type="button" class="accent-swatch" data-accent-preset="#3b82f6" style="--swatch:#3b82f6" aria-label="Mavi"></button>
-                      <button type="button" class="accent-swatch" data-accent-preset="#22c55e" style="--swatch:#22c55e" aria-label="Yeşil"></button>
-                      <button type="button" class="accent-swatch" data-accent-preset="#f97316" style="--swatch:#f97316" aria-label="Turuncu"></button>
-                      <button type="button" class="accent-swatch" data-accent-preset="#ef4444" style="--swatch:#ef4444" aria-label="Kırmızı"></button>
-                      <button type="button" class="accent-swatch" data-accent-preset="#06b6d4" style="--swatch:#06b6d4" aria-label="Camgöbeği"></button>
-                      <button type="button" class="accent-swatch" data-accent-preset="#ec4899" style="--swatch:#ec4899" aria-label="Pembe"></button>
-                      <button type="button" class="accent-swatch" data-accent-preset="#eab308" style="--swatch:#eab308" aria-label="Sarı"></button>
-                      <button type="button" class="accent-swatch" data-accent-preset="#7c3aed" style="--swatch:#7c3aed" aria-label="Koyu mor"></button>
-                      <button type="button" class="accent-swatch" data-accent-preset="#64748b" style="--swatch:#64748b" aria-label="Gri"></button>
+                    <div class="accent-swatch-row" role="listbox" aria-label="Accent rengi" data-i18n-aria-label="ui.accentColor">
+                      <button type="button" class="accent-swatch" data-accent-preset="#a78bfa" style="--swatch:#a78bfa" aria-label="Mor" data-i18n-aria-label="ui.colorPurple"></button>
+                      <button type="button" class="accent-swatch" data-accent-preset="#3b82f6" style="--swatch:#3b82f6" aria-label="Mavi" data-i18n-aria-label="ui.colorBlue"></button>
+                      <button type="button" class="accent-swatch" data-accent-preset="#22c55e" style="--swatch:#22c55e" aria-label="Yeşil" data-i18n-aria-label="ui.colorGreen"></button>
+                      <button type="button" class="accent-swatch" data-accent-preset="#f97316" style="--swatch:#f97316" aria-label="Turuncu" data-i18n-aria-label="ui.colorOrange"></button>
+                      <button type="button" class="accent-swatch" data-accent-preset="#ef4444" style="--swatch:#ef4444" aria-label="Kırmızı" data-i18n-aria-label="ui.colorRed"></button>
+                      <button type="button" class="accent-swatch" data-accent-preset="#06b6d4" style="--swatch:#06b6d4" aria-label="Camgöbeği" data-i18n-aria-label="ui.colorCyan"></button>
+                      <button type="button" class="accent-swatch" data-accent-preset="#ec4899" style="--swatch:#ec4899" aria-label="Pembe" data-i18n-aria-label="ui.colorPink"></button>
+                      <button type="button" class="accent-swatch" data-accent-preset="#eab308" style="--swatch:#eab308" aria-label="Sarı" data-i18n-aria-label="ui.colorYellow"></button>
+                      <button type="button" class="accent-swatch" data-accent-preset="#7c3aed" style="--swatch:#7c3aed" aria-label="Koyu mor" data-i18n-aria-label="ui.colorDarkPurple"></button>
+                      <button type="button" class="accent-swatch" data-accent-preset="#64748b" style="--swatch:#64748b" aria-label="Gri" data-i18n-aria-label="ui.colorGray"></button>
                     </div>
                   </div>
                   <div class="settings-row settings-row-stack">
                     <div>
-                      <strong>Medya oynatıcı tasarımı</strong>
-                      <span>Çentikteki medya görünümü ve ayrı medya penceresi bu tasarımı kullanır.</span>
+                      <strong data-i18n="ui.mediaPlayerDesign">Medya oynatıcı tasarımı</strong>
+                      <span data-i18n="ui.mediaPlayerDesignHint">Çentikteki medya görünümü ve ayrı medya penceresi bu tasarımı kullanır.</span>
                     </div>
-                    <div class="segmented-control" aria-label="Medya oynatıcı tasarımı">
-                      <button type="button" data-setting-value="appearance.mediaPlayerStyle" data-value="theme">Tema uyumlu</button>
-                      <button type="button" data-setting-value="appearance.mediaPlayerStyle" data-value="modern">Modern kart</button>
+                    <div class="segmented-control" aria-label="Medya oynatıcı tasarımı" data-i18n-aria-label="ui.mediaPlayerDesign">
+                      <button type="button" data-setting-value="appearance.mediaPlayerStyle" data-value="theme" data-i18n="ui.themeMatched">Tema uyumlu</button>
+                      <button type="button" data-setting-value="appearance.mediaPlayerStyle" data-value="modern" data-i18n="ui.modernCard">Modern kart</button>
                     </div>
                   </div>
                   <div class="settings-row">
                     <div>
-                      <strong>Ayrı medya penceresi</strong>
-                      <span>Oynatıcıyı istediğin yere sürükleyip kenarlarından boyutlandırabileceğin ayrı bir pencerede aç.</span>
+                      <strong data-i18n="ui.separateMediaWindow">Ayrı medya penceresi</strong>
+                      <span data-i18n="ui.separateMediaWindowHint">Oynatıcıyı istediğin yere sürükleyip kenarlarından boyutlandırabileceğin ayrı bir pencerede aç.</span>
                     </div>
-                    <button class="inline-action" type="button" data-toggle-media-window aria-pressed="false">Pencereyi aç</button>
+                    <button class="inline-action" type="button" data-toggle-media-window aria-pressed="false" data-i18n="ui.openWindow">Pencereyi aç</button>
                   </div>
                 </div>
               </section>
 
               <section class="settings-section settings-plain-section custom-theme-section" data-section-panel="theme-custom">
                 <div class="settings-subheader">
-                  <button class="back-button" type="button" data-settings-section="theme" title="Temaya dön" aria-label="Temaya dön">
+                  <button class="back-button" type="button" data-settings-section="theme" title="Temaya dön" aria-label="Temaya dön" data-i18n-aria-label="ui.backToTheme" data-i18n-title="ui.backToTheme">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                       <path d="m15 18-6-6 6-6" />
                     </svg>
                   </button>
                   <div>
-                    <strong>Özel tema</strong>
-                    <span>Renkleri değiştirirken canlı önizleme aynı anda güncellenir.</span>
+                    <strong data-i18n="ui.customTheme">Özel tema</strong>
+                    <span data-i18n="ui.customThemeHint">Renkleri değiştirirken canlı önizleme aynı anda güncellenir.</span>
                   </div>
                 </div>
-                <div id="customThemePreview" class="custom-theme-preview" aria-label="Özel tema önizlemesi">
+                <div id="customThemePreview" class="custom-theme-preview" aria-label="Özel tema önizlemesi" data-i18n-aria-label="ui.customThemePreview">
                   <div class="preview-live-notch" aria-hidden="true">
                     <span class="preview-live-time">12:45</span>
                     <span class="preview-live-date">11.07.2026</span>
@@ -615,14 +643,14 @@
                       <span>CPU 24%</span>
                     </div>
                     <div class="preview-menu-grid">
-                      <span class="preview-menu-tile is-active">Odak</span>
+                      <span class="preview-menu-tile is-active" data-i18n="ui.focus">Odak</span>
                       <span class="preview-menu-tile is-connected">Bluetooth</span>
-                      <span class="preview-menu-tile">Parlaklık</span>
-                      <span class="preview-menu-tile">Arama</span>
+                      <span class="preview-menu-tile" data-i18n="ui.brightness">Parlaklık</span>
+                      <span class="preview-menu-tile" data-i18n="ui.searchPreview">Arama</span>
                     </div>
                     <div class="preview-media-row">
                       <span>Spotify</span>
-                      <strong>Medya sahnesi</strong>
+                      <strong data-i18n="ui.mediaStagePreview">Medya sahnesi</strong>
                     </div>
                     <div class="preview-alarm-row">
                       <span>Alarm</span>
@@ -630,30 +658,30 @@
                     </div>
                   </div>
                 </div>
-                <div class="custom-color-grid" aria-label="Özel tema renkleri">
+                <div class="custom-color-grid" aria-label="Özel tema renkleri" data-i18n-aria-label="ui.customThemeColors">
                   <label class="color-setting">
                     <span data-color-preview="panel"></span>
-                    <strong>Ana panel</strong>
+                    <strong data-i18n="ui.mainPanel">Ana panel</strong>
                     <input type="color" data-custom-color="panel" />
                   </label>
                   <label class="color-setting">
                     <span data-color-preview="surface"></span>
-                    <strong>Menü yüzeyi</strong>
+                    <strong data-i18n="ui.menuSurface">Menü yüzeyi</strong>
                     <input type="color" data-custom-color="surface" />
                   </label>
                   <label class="color-setting">
                     <span data-color-preview="text"></span>
-                    <strong>Metin</strong>
+                    <strong data-i18n="ui.text">Metin</strong>
                     <input type="color" data-custom-color="text" />
                   </label>
                   <label class="color-setting">
                     <span data-color-preview="active"></span>
-                    <strong>Aktif renk</strong>
+                    <strong data-i18n="ui.activeColor">Aktif renk</strong>
                     <input type="color" data-custom-color="active" />
                   </label>
                   <label class="color-setting">
                     <span data-color-preview="connected"></span>
-                    <strong>Bağlı durum</strong>
+                    <strong data-i18n="ui.connectedState">Bağlı durum</strong>
                     <input type="color" data-custom-color="connected" />
                   </label>
                 </div>
@@ -663,15 +691,15 @@
                 <div class="settings-list">
                   <div class="settings-row settings-row-stack">
                     <div>
-                      <strong>Görünüm</strong>
-                      <span>Çentik konumunu seç</span>
+                      <strong data-i18n="ui.appearance">Görünüm</strong>
+                      <span data-i18n="ui.chooseNotchPosition">Çentik konumunu seç</span>
                     </div>
                     <div class="notch-preview-grid notch-preview-grid-main">
                       <button class="notch-preview attached-preview" type="button" data-setting-value="appearance.notchStyle" data-value="attached">
                         <span class="preview-screen">
                           <span class="preview-notch"></span>
                         </span>
-                        <strong>Ekrana bağlı</strong>
+                        <strong data-i18n="ui.attachedToScreen">Ekrana bağlı</strong>
                       </button>
                       <button class="notch-preview floating-preview" type="button" data-setting-value="appearance.notchStyle" data-value="floating" data-appearance-base="floating">
                         <span class="preview-screen">
@@ -681,7 +709,7 @@
                       </button>
                     </div>
                     <div class="floating-variant-section" data-floating-variants hidden>
-                      <div class="settings-subtitle">Floating alt görünümü</div>
+                      <div class="settings-subtitle" data-i18n="ui.floatingSubStyle">Floating alt görünümü</div>
                       <div class="notch-preview-grid floating-variant-grid">
                         <button class="notch-preview floating-preview" type="button" data-setting-value="appearance.notchStyle" data-value="floating">
                           <span class="preview-screen">
@@ -699,18 +727,18 @@
                           <span class="preview-screen">
                             <span class="preview-notch"></span>
                           </span>
-                          <strong>Kompakt</strong>
+                          <strong data-i18n="ui.compact">Kompakt</strong>
                         </button>
                       </div>
                     </div>
                   </div>
                   <div class="settings-row settings-row-stack">
                     <div>
-                      <strong>Köşe yuvarlaklığı</strong>
-                      <span>Çentik ve panel köşe yumuşaklığını ayarla</span>
+                      <strong data-i18n="ui.cornerRadius">Köşe yuvarlaklığı</strong>
+                      <span data-i18n="ui.cornerRadiusHint">Çentik ve panel köşe yumuşaklığını ayarla</span>
                     </div>
                     <div class="corner-radius-control">
-                      <span class="corner-radius-label">Keskin</span>
+                      <span class="corner-radius-label" data-i18n="ui.sharp">Keskin</span>
                       <input
                         id="cornerRadiusRange"
                         class="corner-radius-range"
@@ -721,8 +749,8 @@
                         value="18"
                         data-setting-range="appearance.cornerRadius"
                         aria-label="Köşe yuvarlaklığı"
-                      />
-                      <span class="corner-radius-label">Yumuşak</span>
+                       data-i18n-aria-label="ui.cornerRadius"/>
+                      <span class="corner-radius-label" data-i18n="ui.soft">Yumuşak</span>
                       <output id="cornerRadiusValue" class="corner-radius-value" for="cornerRadiusRange">18</output>
                     </div>
                     <div class="corner-radius-preview" aria-hidden="true">
@@ -731,11 +759,11 @@
                   </div>
                   <div class="settings-row settings-row-stack">
                     <div>
-                      <strong>Genişlik</strong>
-                      <span>Kapalı çentik genişliğini ayarla</span>
+                      <strong data-i18n="ui.width">Genişlik</strong>
+                      <span data-i18n="ui.compactWidthHint">Kapalı çentik genişliğini ayarla</span>
                     </div>
                     <div class="corner-radius-control">
-                      <span class="corner-radius-label">Dar</span>
+                      <span class="corner-radius-label" data-i18n="ui.narrow">Dar</span>
                       <input
                         id="compactWidthRange"
                         class="corner-radius-range"
@@ -746,18 +774,18 @@
                         value="250"
                         data-setting-range="appearance.compactWidth"
                         aria-label="Çentik genişliği"
-                      />
-                      <span class="corner-radius-label">Geniş</span>
+                       data-i18n-aria-label="ui.notchWidth"/>
+                      <span class="corner-radius-label" data-i18n="ui.wide">Geniş</span>
                       <output id="compactWidthValue" class="corner-radius-value" for="compactWidthRange">250</output>
                     </div>
                   </div>
                   <div class="settings-row settings-row-stack">
                     <div>
-                      <strong>Yükseklik</strong>
-                      <span>Kapalı çentik yüksekliğini ayarla</span>
+                      <strong data-i18n="ui.height">Yükseklik</strong>
+                      <span data-i18n="ui.compactHeightHint">Kapalı çentik yüksekliğini ayarla</span>
                     </div>
                     <div class="corner-radius-control">
-                      <span class="corner-radius-label">Alçak</span>
+                      <span class="corner-radius-label" data-i18n="ui.low">Alçak</span>
                       <input
                         id="compactHeightRange"
                         class="corner-radius-range"
@@ -768,9 +796,78 @@
                         value="34"
                         data-setting-range="appearance.compactHeight"
                         aria-label="Çentik yüksekliği"
-                      />
-                      <span class="corner-radius-label">Yüksek</span>
+                       data-i18n-aria-label="ui.notchHeight"/>
+                      <span class="corner-radius-label" data-i18n="ui.high">Yüksek</span>
                       <output id="compactHeightValue" class="corner-radius-value" for="compactHeightRange">34</output>
+                    </div>
+                  </div>
+                  <div class="settings-row">
+                    <div>
+                      <strong data-i18n="ui.chromeMiniNotch">Chrome mini çentik</strong>
+                      <span data-i18n="ui.chromeDockHint">Bir Chrome sekmesi üst ortadaki çentiğin altına ulaştığında çentik, adres çubuğunda kurulum simgesinin yanına mini hap olarak taşınır.</span>
+                    </div>
+                  </div>
+                  <div class="settings-row settings-row-stack">
+                    <div>
+                      <strong data-i18n="ui.dockWidth">Mini çentik genişliği</strong>
+                      <span data-i18n="ui.dockWidthHint">Chrome adres çubuğundaki mini çentiğin genişliğini ayarla</span>
+                    </div>
+                    <div class="corner-radius-control">
+                      <input
+                        id="dockWidthRange"
+                        class="corner-radius-range"
+                        type="range"
+                        min="120"
+                        max="320"
+                        step="2"
+                        value="180"
+                        data-setting-range="appearance.dockWidth"
+                        aria-label="Mini çentik genişliği"
+                        data-i18n-aria-label="ui.dockWidth"
+                      />
+                      <output id="dockWidthValue" class="corner-radius-value" for="dockWidthRange">180</output>
+                    </div>
+                  </div>
+                  <div class="settings-row settings-row-stack">
+                    <div>
+                      <strong data-i18n="ui.dockHeight">Mini çentik yüksekliği</strong>
+                      <span data-i18n="ui.dockHeightHint">Chrome adres çubuğundaki mini çentiğin yüksekliğini ayarla</span>
+                    </div>
+                    <div class="corner-radius-control">
+                      <input
+                        id="dockHeightRange"
+                        class="corner-radius-range"
+                        type="range"
+                        min="28"
+                        max="48"
+                        step="1"
+                        value="32"
+                        data-setting-range="appearance.dockHeight"
+                        aria-label="Mini çentik yüksekliği"
+                        data-i18n-aria-label="ui.dockHeight"
+                      />
+                      <output id="dockHeightValue" class="corner-radius-value" for="dockHeightRange">32</output>
+                    </div>
+                  </div>
+                  <div class="settings-row settings-row-stack">
+                    <div>
+                      <strong data-i18n="ui.dockRadius">Mini çentik köşe yuvarlaklığı</strong>
+                      <span data-i18n="ui.dockRadiusHint">Mini çentiğin köşe yumuşaklığını ayarla</span>
+                    </div>
+                    <div class="corner-radius-control">
+                      <input
+                        id="dockRadiusRange"
+                        class="corner-radius-range"
+                        type="range"
+                        min="0"
+                        max="24"
+                        step="1"
+                        value="16"
+                        data-setting-range="appearance.dockRadius"
+                        aria-label="Mini çentik köşe yuvarlaklığı"
+                        data-i18n-aria-label="ui.dockRadius"
+                      />
+                      <output id="dockRadiusValue" class="corner-radius-value" for="dockRadiusRange">16</output>
                     </div>
                   </div>
                 </div>
@@ -780,97 +877,97 @@
                 <div class="settings-list compact">
                   <div class="settings-row settings-row-stack">
                     <div>
-                      <strong>Ana saat alanı</strong>
-                      <span>Kapalı ve açık görünümde gösterilecek ana içeriği seç.</span>
+                      <strong data-i18n="ui.primaryWidget">Ana saat alanı</strong>
+                      <span data-i18n="ui.primaryWidgetHint">Kapalı ve açık görünümde gösterilecek ana içeriği seç.</span>
                     </div>
-                    <select id="primaryWidgetSelect" class="settings-select" aria-label="Ana saat alanı">
-                      <option value="clock">Saat ve tarih</option>
-                      <option value="pomodoro">Pomodoro sayacı</option>
+                    <select id="primaryWidgetSelect" class="settings-select" aria-label="Ana saat alanı" data-i18n-aria-label="ui.primaryWidget">
+                      <option value="clock" data-i18n="ui.clockAndDate">Saat ve tarih</option>
+                      <option value="pomodoro" data-i18n="ui.pomodoroTimer">Pomodoro sayacı</option>
                     </select>
                   </div>
                   <div class="settings-row">
                     <div>
-                      <strong>İndirme hızı</strong>
-                      <span>Kapalı ana çentikte saatin sağında göster.</span>
+                      <strong data-i18n="ui.downloadSpeed">İndirme hızı</strong>
+                      <span data-i18n="ui.showRightOfClock">Kapalı ana çentikte saatin sağında göster.</span>
                     </div>
-                    <button class="switch" data-setting-toggle="content.showDownloadSpeed" aria-label="İndirme hızı"></button>
+                    <button class="switch" data-setting-toggle="content.showDownloadSpeed" aria-label="İndirme hızı" data-i18n-aria-label="ui.downloadSpeed"></button>
                   </div>
                   <div class="settings-row">
                     <div>
-                      <strong>Ping testi</strong>
-                      <span>Kapalı ana çentikte saatin sağında göster.</span>
+                      <strong data-i18n="ui.pingTest">Ping testi</strong>
+                      <span data-i18n="ui.showRightOfClock">Kapalı ana çentikte saatin sağında göster.</span>
                     </div>
-                    <button class="switch" data-setting-toggle="content.showPing" aria-label="Ping testi"></button>
+                    <button class="switch" data-setting-toggle="content.showPing" aria-label="Ping testi" data-i18n-aria-label="ui.pingTest"></button>
                   </div>
                   <div class="settings-row">
                     <div>
-                      <strong>Kulaklık pili</strong>
-                      <span>Kapalı ana çentikte saatin sağında göster.</span>
+                      <strong data-i18n="ui.headphoneBattery">Kulaklık pili</strong>
+                      <span data-i18n="ui.showRightOfClock">Kapalı ana çentikte saatin sağında göster.</span>
                     </div>
-                    <button class="switch" data-setting-toggle="content.showHeadphoneBattery" aria-label="Kulaklık pili"></button>
+                    <button class="switch" data-setting-toggle="content.showHeadphoneBattery" aria-label="Kulaklık pili" data-i18n-aria-label="ui.headphoneBattery"></button>
                   </div>
                   <div class="settings-row">
                     <div>
-                      <strong>Ses göstergesi</strong>
-                      <span>Ses seviyesi değişince çentikte seviye çubuğu göster.</span>
+                      <strong data-i18n="ui.volumeIndicator">Ses göstergesi</strong>
+                      <span data-i18n="ui.volumeIndicatorHint">Ses seviyesi değişince çentikte seviye çubuğu göster.</span>
                     </div>
-                    <button class="switch" data-setting-toggle="liveActivities.volume" aria-label="Ses göstergesi"></button>
+                    <button class="switch" data-setting-toggle="liveActivities.volume" aria-label="Ses göstergesi" data-i18n-aria-label="ui.volumeIndicator"></button>
                   </div>
                   <div class="settings-row">
                     <div>
-                      <strong>Parlaklık göstergesi</strong>
-                      <span>Laptop ekran parlaklığı değişince çentikte göster.</span>
+                      <strong data-i18n="ui.brightnessIndicator">Parlaklık göstergesi</strong>
+                      <span data-i18n="ui.brightnessIndicatorHint">Laptop ekran parlaklığı değişince çentikte göster.</span>
                     </div>
-                    <button class="switch" data-setting-toggle="liveActivities.brightness" aria-label="Parlaklık göstergesi"></button>
+                    <button class="switch" data-setting-toggle="liveActivities.brightness" aria-label="Parlaklık göstergesi" data-i18n-aria-label="ui.brightnessIndicator"></button>
                   </div>
                   <div class="settings-row">
                     <div>
-                      <strong>Kulaklık ve ses çıkışı</strong>
-                      <span>Kulaklık bağlanınca veya ses çıkışı değişince göster.</span>
+                      <strong data-i18n="ui.audioOutputIndicator">Kulaklık ve ses çıkışı</strong>
+                      <span data-i18n="ui.audioOutputIndicatorHint">Kulaklık bağlanınca veya ses çıkışı değişince göster.</span>
                     </div>
-                    <button class="switch" data-setting-toggle="liveActivities.audioOutput" aria-label="Kulaklık ve ses çıkışı"></button>
+                    <button class="switch" data-setting-toggle="liveActivities.audioOutput" aria-label="Kulaklık ve ses çıkışı" data-i18n-aria-label="ui.audioOutputIndicator"></button>
                   </div>
                   <div class="settings-row">
                     <div>
-                      <strong>Şarj animasyonu</strong>
-                      <span>Şarj takılınca, çıkarılınca ve pil azalınca göster.</span>
+                      <strong data-i18n="ui.chargingAnimation">Şarj animasyonu</strong>
+                      <span data-i18n="ui.chargingAnimationHint">Şarj takılınca, çıkarılınca ve pil azalınca göster.</span>
                     </div>
-                    <button class="switch" data-setting-toggle="liveActivities.power" aria-label="Şarj animasyonu"></button>
+                    <button class="switch" data-setting-toggle="liveActivities.power" aria-label="Şarj animasyonu" data-i18n-aria-label="ui.chargingAnimation"></button>
                   </div>
                   <div class="settings-row">
                     <div>
-                      <strong>Kamera ve mikrofon uyarısı</strong>
-                      <span>Kullanım boyunca simge göster; başladığında uygulama adını bir kez kaydır.</span>
+                      <strong data-i18n="ui.privacyAlert">Kamera ve mikrofon uyarısı</strong>
+                      <span data-i18n="ui.privacyAlertHint">Kullanım boyunca simge göster; başladığında uygulama adını bir kez kaydır.</span>
                     </div>
-                    <button class="switch" data-setting-toggle="liveActivities.privacy" aria-label="Kamera ve mikrofon uyarısı"></button>
+                    <button class="switch" data-setting-toggle="liveActivities.privacy" aria-label="Kamera ve mikrofon uyarısı" data-i18n-aria-label="ui.privacyAlert"></button>
                   </div>
                   <div class="settings-row">
-                    <div><strong>Otomatik oyun modu</strong><span>Oyun öndeyken performansı göster. Menü açılmaz, tıklamalar oyuna geçer. Alt+Tab ile normal görünüme dön.</span></div>
-                    <button class="switch" data-setting-toggle="gaming.enabled" aria-label="Otomatik oyun modu"></button>
+                    <div><strong data-i18n="ui.autoGameMode">Otomatik oyun modu</strong><span data-i18n="ui.autoGameModeHint">Oyun öndeyken performansı göster. Menü açılmaz, tıklamalar oyuna geçer. Alt+Tab ile normal görünüme dön.</span></div>
+                    <button class="switch" data-setting-toggle="gaming.enabled" aria-label="Otomatik oyun modu" data-i18n-aria-label="ui.autoGameMode"></button>
                   </div>
                   <div class="settings-row">
-                    <div><strong>FPS</strong><span>RTSS çalışırken ve oyunu izlerken gerçek kare hızı gösterilir; veri yoksa — görünür.</span></div>
-                    <button class="switch" data-setting-toggle="gaming.showFps" aria-label="Oyunda FPS göster"></button>
+                    <div><strong>FPS</strong><span data-i18n="ui.fpsHint">RTSS çalışırken ve oyunu izlerken gerçek kare hızı gösterilir; veri yoksa — görünür.</span></div>
+                    <button class="switch" data-setting-toggle="gaming.showFps" aria-label="Oyunda FPS göster" data-i18n-aria-label="ui.showFpsInGame"></button>
                   </div>
                   <div class="settings-row">
-                    <div><strong>CPU kullanımı</strong><span>Oyun sırasında toplam işlemci kullanımını göster.</span></div>
-                    <button class="switch" data-setting-toggle="gaming.showCpu" aria-label="Oyunda CPU göster"></button>
+                    <div><strong data-i18n="ui.cpuUsage">CPU kullanımı</strong><span data-i18n="ui.cpuUsageHint">Oyun sırasında toplam işlemci kullanımını göster.</span></div>
+                    <button class="switch" data-setting-toggle="gaming.showCpu" aria-label="Oyunda CPU göster" data-i18n-aria-label="ui.showCpuInGame"></button>
                   </div>
                   <div class="settings-row">
-                    <div><strong>GPU kullanımı</strong><span>Desteklenen NVIDIA ekran kartının kullanımını göster.</span></div>
-                    <button class="switch" data-setting-toggle="gaming.showGpu" aria-label="Oyunda GPU göster"></button>
+                    <div><strong data-i18n="ui.gpuUsage">GPU kullanımı</strong><span data-i18n="ui.gpuUsageHint">Desteklenen NVIDIA ekran kartının kullanımını göster.</span></div>
+                    <button class="switch" data-setting-toggle="gaming.showGpu" aria-label="Oyunda GPU göster" data-i18n-aria-label="ui.showGpuInGame"></button>
                   </div>
                   <div class="settings-row">
-                    <div><strong>GPU sıcaklığı</strong><span>Desteklenen ekran kartının sıcaklığını göster.</span></div>
-                    <button class="switch" data-setting-toggle="gaming.showGpuTemp" aria-label="Oyunda GPU sıcaklığı göster"></button>
+                    <div><strong data-i18n="ui.gpuTemperature">GPU sıcaklığı</strong><span data-i18n="ui.gpuTemperatureHint">Desteklenen ekran kartının sıcaklığını göster.</span></div>
+                    <button class="switch" data-setting-toggle="gaming.showGpuTemp" aria-label="Oyunda GPU sıcaklığı göster" data-i18n-aria-label="ui.showGpuTempInGame"></button>
                   </div>
                   <div class="settings-row">
-                    <div><strong>RAM kullanımı</strong><span>Oyun sırasında toplam bellek kullanımını göster.</span></div>
-                    <button class="switch" data-setting-toggle="gaming.showRam" aria-label="Oyunda RAM göster"></button>
+                    <div><strong data-i18n="ui.ramUsage">RAM kullanımı</strong><span data-i18n="ui.ramUsageHint">Oyun sırasında toplam bellek kullanımını göster.</span></div>
+                    <button class="switch" data-setting-toggle="gaming.showRam" aria-label="Oyunda RAM göster" data-i18n-aria-label="ui.showRamInGame"></button>
                   </div>
                   <div class="settings-row settings-row-stack">
-                    <div><strong>Ek oyunlar</strong><span>Otomatik tanınmayan oyunların exe adlarını virgülle ayır: oyun.exe, baska-oyun.exe</span></div>
-                    <input class="settings-input" data-setting-input="gaming.customProcesses" maxlength="2048" aria-label="Ek oyunların exe adları" placeholder="oyun.exe, baska-oyun.exe" />
+                    <div><strong data-i18n="ui.extraGames">Ek oyunlar</strong><span data-i18n="ui.extraGamesHint">Otomatik tanınmayan oyunların exe adlarını virgülle ayır: oyun.exe, baska-oyun.exe</span></div>
+                    <input class="settings-input" data-setting-input="gaming.customProcesses" maxlength="2048" aria-label="Ek oyunların exe adları" placeholder="oyun.exe, baska-oyun.exe"  data-i18n-aria-label="ui.extraGamesLabel"/>
                   </div>
                   <!-- Screen video is temporarily disabled.
                   <div class="settings-row settings-row-stack">
@@ -918,12 +1015,12 @@
                 <div class="settings-list compact">
                   <div class="settings-row settings-row-stack">
                     <div>
-                      <strong>Mikrofon seçimi</strong>
-                      <span>Uygulama içinde kullanılacak giriş aygıtını seç.</span>
+                      <strong data-i18n="ui.microphoneSelection">Mikrofon seçimi</strong>
+                      <span data-i18n="ui.microphoneSelectionHint">Uygulama içinde kullanılacak giriş aygıtını seç.</span>
                     </div>
                     <div class="device-setting-row">
-                      <select id="microphoneSelect" class="settings-select" aria-label="Mikrofon seç"></select>
-                      <button class="icon-action" type="button" data-refresh-devices title="Aygıtları yenile" aria-label="Aygıtları yenile">
+                      <select id="microphoneSelect" class="settings-select" aria-label="Mikrofon seç" data-i18n-aria-label="ui.selectMicrophone"></select>
+                      <button class="icon-action" type="button" data-refresh-devices title="Aygıtları yenile" aria-label="Aygıtları yenile" data-i18n-aria-label="ui.refreshDevices" data-i18n-title="ui.refreshDevices">
                         <svg viewBox="0 0 24 24" aria-hidden="true">
                           <path d="M21 12a9 9 0 0 1-15.5 6.3L3 16" />
                           <path d="M3 21v-5h5" />
@@ -935,24 +1032,24 @@
                   </div>
                   <div class="settings-row settings-row-stack">
                     <div>
-                      <strong>Kamera seçimi</strong>
-                      <span>Video ve gizlilik araçları için varsayılan kamerayı seç.</span>
+                      <strong data-i18n="ui.cameraSelection">Kamera seçimi</strong>
+                      <span data-i18n="ui.cameraSelectionHint">Video ve gizlilik araçları için varsayılan kamerayı seç.</span>
                     </div>
-                    <select id="cameraSelect" class="settings-select" aria-label="Kamera seç"></select>
+                    <select id="cameraSelect" class="settings-select" aria-label="Kamera seç" data-i18n-aria-label="ui.selectCamera"></select>
                   </div>
                   <div class="settings-row">
                     <div>
-                      <strong>Mikrofon kilidi</strong>
-                      <span>Uygulamada seçili mikrofonu Windows Kayıt aygıtlarında devre dışı bırakır veya etkinleştirir.</span>
+                      <strong data-i18n="ui.microphoneLock">Mikrofon kilidi</strong>
+                      <span data-i18n="ui.microphoneLockHint">Uygulamada seçili mikrofonu Windows Kayıt aygıtlarında devre dışı bırakır veya etkinleştirir.</span>
                     </div>
-                    <button data-action="microphone" class="inline-action">Değiştir</button>
+                    <button data-action="microphone" class="inline-action" data-i18n="ui.change">Değiştir</button>
                   </div>
                   <div class="settings-row">
                     <div>
-                      <strong>Kamera kilidi</strong>
-                      <span>Windows kamera gizlilik izinlerini Allow/Deny olarak değiştirir.</span>
+                      <strong data-i18n="ui.cameraLock">Kamera kilidi</strong>
+                      <span data-i18n="ui.cameraLockHint">Windows kamera gizlilik izinlerini Allow/Deny olarak değiştirir.</span>
                     </div>
-                    <button data-action="camera" class="inline-action">Değiştir</button>
+                    <button data-action="camera" class="inline-action" data-i18n="ui.change">Değiştir</button>
                   </div>
                 </div>
               </section>
@@ -961,34 +1058,34 @@
                 <div class="settings-list compact">
                   <div class="settings-row">
                     <div>
-                      <strong>Otomatik güncelleme kontrolü</strong>
-                      <span>GitHub sürümlerini arka planda belirli aralıklarla kontrol eder.</span>
+                      <strong data-i18n="ui.autoUpdateCheck">Otomatik güncelleme kontrolü</strong>
+                      <span data-i18n="ui.autoUpdateCheckHint">GitHub sürümlerini arka planda belirli aralıklarla kontrol eder.</span>
                     </div>
-                    <button class="switch" data-setting-toggle="updates.autoCheck" aria-label="Otomatik güncelleme kontrolü"></button>
+                    <button class="switch" data-setting-toggle="updates.autoCheck" aria-label="Otomatik güncelleme kontrolü" data-i18n-aria-label="ui.autoUpdateCheck"></button>
                   </div>
                   <div class="settings-row update-row">
                     <div>
-                      <strong>Güncelleme durumu</strong>
+                      <strong data-i18n="ui.updateStatus">Güncelleme durumu</strong>
                       <span id="updateStatus" data-status="idle">Henüz kontrol edilmedi.</span>
                     </div>
                     <div class="update-actions">
-                      <button class="inline-action" data-check-updates>Kontrol et</button>
-                      <button id="updateAction" class="inline-action" data-open-update hidden>Sürümü aç</button>
+                      <button class="inline-action" data-check-updates data-i18n="ui.check">Kontrol et</button>
+                      <button id="updateAction" class="inline-action" data-open-update hidden data-i18n="ui.openRelease">Sürümü aç</button>
                     </div>
                   </div>
                   <div class="settings-row">
                     <div>
                       <strong>Bluetooth</strong>
-                      <span>Adaptörü açıp kapatma Windows yönetici izni gerektirebilir.</span>
+                      <span data-i18n="ui.adapterAdminHint">Adaptörü açıp kapatma Windows yönetici izni gerektirebilir.</span>
                     </div>
-                    <button data-action="bluetooth" class="inline-action">Değiştir</button>
+                    <button data-action="bluetooth" class="inline-action" data-i18n="ui.change">Değiştir</button>
                   </div>
                   <div class="settings-row">
                     <div>
-                      <strong>Uygulamadan çık</strong>
-                      <span>Çentik overlay uygulamasını kapatır.</span>
+                      <strong data-i18n="ui.quitApp">Uygulamadan çık</strong>
+                      <span data-i18n="ui.quitAppHint">Çentik overlay uygulamasını kapatır.</span>
                     </div>
-                    <button data-action="quit" class="inline-action danger">Çık</button>
+                    <button data-action="quit" class="inline-action danger" data-i18n="ui.quit">Çık</button>
                   </div>
                 </div>
               </section>
@@ -1010,27 +1107,27 @@
                     </div>
                   </section>
 
-                  <section class="about-link-grid" aria-label="Bağlantılar">
+                  <section class="about-link-grid" aria-label="Bağlantılar" data-i18n-aria-label="ui.links">
                     <button type="button" class="about-link-card" data-about-link="repository">
                       <span class="about-link-icon" aria-hidden="true">
                         <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.8c-2.9.6-3.5-1.2-3.5-1.2-.5-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.6 1.1 1.6 1.1.9 1.5 2.4 1.1 3 .8.1-.7.4-1.1.7-1.3-2.3-.3-4.7-1.2-4.7-5A3.9 3.9 0 0 1 6.6 9c-.1-.3-.5-1.3.1-2.7 0 0 .9-.3 2.8 1a9.5 9.5 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .6 1.4.2 2.4.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.4 4.7-4.7 5 .4.3.7.9.7 1.8V21c0 .3.2.6.7.5A10 10 0 0 0 12 2Z" /></svg>
                       </span>
                       <strong>GitHub</strong>
-                      <span>Kaynak kod ve katkı</span>
+                      <span data-i18n="ui.sourceAndContributing">Kaynak kod ve katkı</span>
                     </button>
                     <button type="button" class="about-link-card" data-about-link="homepage">
                       <span class="about-link-icon" aria-hidden="true">
                         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M2 12h20M12 2a15.3 15.3 0 0 1 0 20M12 2a15.3 15.3 0 0 0 0 20" /></svg>
                       </span>
-                      <strong>Web Sitesi</strong>
-                      <span>Ürün sayfasını aç</span>
+                      <strong data-i18n="ui.website">Web Sitesi</strong>
+                      <span data-i18n="ui.openProductPage">Ürün sayfasını aç</span>
                     </button>
                     <button type="button" class="about-link-card" data-about-link="releases">
                       <span class="about-link-icon" aria-hidden="true">
                         <svg viewBox="0 0 24 24"><path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" /></svg>
                       </span>
-                      <strong>Sürümler</strong>
-                      <span>Değişim notları</span>
+                      <strong data-i18n="ui.releases">Sürümler</strong>
+                      <span data-i18n="ui.releaseNotes">Değişim notları</span>
                     </button>
                   </section>
 
@@ -1040,20 +1137,20 @@
                         <svg viewBox="0 0 24 24"><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M19 6l-1 14H6L5 6" /><path d="M10 11v5M14 11v5" /></svg>
                       </span>
                       <div>
-                        <strong>Önbelleği Temizle</strong>
-                        <span>Geçici dosyaları ve önbelleği sil</span>
+                        <strong data-i18n="ui.clearCache">Önbelleği Temizle</strong>
+                        <span data-i18n="ui.clearCacheHint">Geçici dosyaları ve önbelleği sil</span>
                       </div>
-                      <button type="button" data-about-action="clear-cache">Temizle</button>
+                      <button type="button" data-about-action="clear-cache" data-i18n="ui.clear">Temizle</button>
                     </div>
                     <div class="about-action-card">
                       <span class="about-action-icon" aria-hidden="true">
                         <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16" /><path d="M3 21v-5h5" /><path d="M3 12A9 9 0 0 1 18.5 5.7L21 8" /><path d="M21 3v5h-5" /></svg>
                       </span>
                       <div>
-                        <strong>Güncelleme Kontrolü</strong>
-                        <span>Yeni sürüm var mı kontrol et</span>
+                        <strong data-i18n="ui.updateCheck">Güncelleme Kontrolü</strong>
+                        <span data-i18n="ui.updateCheckHint">Yeni sürüm var mı kontrol et</span>
                       </div>
-                      <button type="button" data-check-updates>Kontrol Et</button>
+                      <button type="button" data-check-updates data-i18n="ui.checkNow">Kontrol Et</button>
                     </div>
                   </section>
                   <strong id="appVersionStat" class="about-version-hidden">Sürüm 1.1.15</strong>
@@ -1062,7 +1159,7 @@
             </div>
 
             <footer class="settings-footer">
-              <button class="settings-save" type="button" data-save-settings>
+              <button class="settings-save" type="button" data-save-settings data-i18n="ui.save">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z" />
                   <path d="M17 21v-8H7v8" />
@@ -1076,7 +1173,7 @@
           <div id="integrationModal" class="settings-modal" hidden>
             <div class="settings-modal-panel" role="dialog" aria-modal="true" aria-labelledby="integrationModalTitle">
               <header class="settings-modal-header">
-                <button class="back-button" type="button" data-close-integration-modal title="Kapat" aria-label="Kapat">
+                <button class="back-button" type="button" data-close-integration-modal title="Kapat" aria-label="Kapat" data-i18n-aria-label="ui.close" data-i18n-title="ui.close">
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="m15 18-6-6 6-6" />
                   </svg>

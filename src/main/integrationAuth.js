@@ -1,13 +1,14 @@
 const path = require('node:path');
 const fs = require('node:fs/promises');
 const { app, safeStorage } = require('electron');
+const { tr } = require('./localize');
 
 let cachedAuth;
 const VALID_APP_IDS = new Set(['discord', 'github', 'youtube', 'youtube-music']);
 
 function assertValidAppId(appId) {
   if (!VALID_APP_IDS.has(appId)) {
-    throw new Error('Bilinmeyen entegrasyon kimliği.');
+    throw new Error(tr('main.unknownIntegrationId', 'Bilinmeyen entegrasyon kimliği.'));
   }
 }
 
@@ -36,7 +37,7 @@ function encodeSecret(value) {
     };
   }
 
-  throw new Error('Güvenli depolama kullanılamıyor; erişim anahtarı kaydedilmedi.');
+  throw new Error(tr('main.safeStorageUnavailable', 'Güvenli depolama kullanılamıyor; erişim anahtarı kaydedilmedi.'));
 }
 
 function decodeSecret(entry) {
