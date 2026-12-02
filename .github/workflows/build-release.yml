@@ -1,0 +1,57 @@
+name: Build release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to create
+        required: true
+        default: v0.4.0-nusa.1
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.x
+
+      # npm install, not npm ci: package.json and package-lock.json currently
+      # disagree on the electron version, which makes npm ci fail.
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build portable Windows exe
+        run: npm run build:win
+
+      - name: Locate portable exe
+        id: exe
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem -Path dist -Filter *.exe -File | Select-Object -First 1
+          if (-not $exe) {
+            Write-Error "No .exe produced under dist/"
+            exit 1
+          }
+          "path=$($exe.FullName)" >> $env:GITHUB_OUTPUT
+          Write-Host "Portable exe: $($exe.FullName)"
+
+      - name: Create release and upload exe
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ inputs.tag }}" "${{ steps.exe.outputs.path }}" --title "${{ inputs.tag }}" --notes "Windows Notch Overlay portable build (${{ inputs.tag }})."
