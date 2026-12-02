@@ -1,20 +1,20 @@
 :root {
   color-scheme: dark;
-  --panel: rgba(10, 12, 16, 0.985);
-  --panel-2: rgba(22, 25, 31, 0.98);
-  --surface: rgba(33, 37, 45, 0.98);
-  --surface-hover: rgba(45, 51, 61, 0.98);
+  --panel: rgba(30, 30, 34, 0.985);
+  --panel-2: rgba(37, 37, 42, 0.98);
+  --surface: rgba(43, 43, 48, 0.98);
+  --surface-hover: rgba(58, 58, 64, 0.98);
   --surface-soft: rgba(255, 255, 255, 0.08);
-  --surface-border: rgba(255, 255, 255, 0.1);
-  --active: #2563eb;
-  --connected: #0f766e;
+  --surface-border: rgba(255, 255, 255, 0.09);
+  --active: #0a84ff;
+  --connected: #0a84ff;
   --blocked: #a22b3d;
   --warning: #d97706;
-  --line: rgba(255, 255, 255, 0.12);
+  --line: rgba(255, 255, 255, 0.1);
   --text: #ffffff;
   --muted: rgba(255, 255, 255, 0.68);
   --dim: rgba(255, 255, 255, 0.42);
-  --settings-radius: 20px;
+  --settings-radius: 24px;
 }
 
 * {
@@ -29,7 +29,7 @@ body {
   overflow: hidden;
   background: transparent;
   color: var(--text);
-  font-family: "Segoe UI Variable Text", "Segoe UI", Tahoma, Arial, sans-serif;
+  font-family: Inter, "Segoe UI Variable Text", "Segoe UI", system-ui, Tahoma, Arial, sans-serif;
   letter-spacing: 0;
   user-select: none;
   -webkit-font-smoothing: antialiased;
@@ -97,6 +97,10 @@ svg {
   transform-origin: top center;
 }
 
+.notch.theme-attached .collapsed-strip {
+  background: #000000;
+}
+
 .collapsed-strip {
   width: var(--compact-width, 250px);
   height: var(--compact-height, 34px);
@@ -109,8 +113,8 @@ svg {
   border-left: 1px solid var(--line);
   border-right: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
-  border-bottom-right-radius: min(var(--notch-radius-sm, 18px), calc(var(--compact-height, 34px) / 2));
-  border-bottom-left-radius: min(var(--notch-radius-sm, 18px), calc(var(--compact-height, 34px) / 2));
+  border-bottom-right-radius: min(var(--notch-radius-sm, 24px), calc(var(--compact-height, 34px) / 2));
+  border-bottom-left-radius: min(var(--notch-radius-sm, 24px), calc(var(--compact-height, 34px) / 2));
   /* box-shadow: 0 12px 30px rgba(0, 0, 0, 0.36); */
   /* Panelin üstünde durur; kapanışta küçülen panelin yerine çapraz geçişle döner. */
   z-index: 2;
@@ -246,15 +250,15 @@ svg {
   border-left: 1px solid var(--line);
   border-right: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
-  border-bottom-right-radius: var(--notch-radius, 22px);
-  border-bottom-left-radius: var(--notch-radius, 22px);
+  border-bottom-right-radius: var(--notch-radius, 24px);
+  border-bottom-left-radius: var(--notch-radius, 24px);
   box-shadow: none;
   opacity: 0;
   pointer-events: none;
   transform: translateX(-50%);
   --strip-clip-radius: min(var(--notch-radius-sm, 18px), calc(var(--compact-height, 34px) / 2));
   --panel-clip-collapsed: inset(0 calc(50% - var(--strip-clip-w, var(--compact-width, 250px)) / 2) calc(100% - var(--strip-clip-h, var(--compact-height, 34px))) round 0 0 var(--strip-clip-radius) var(--strip-clip-radius));
-  --panel-clip-expanded: inset(0 round 0 0 var(--notch-radius, 22px) var(--notch-radius, 22px));
+  --panel-clip-expanded: inset(0 round 0 0 var(--notch-radius, 24px) var(--notch-radius, 24px));
   clip-path: var(--panel-clip-collapsed);
   z-index: 1;
   /* Kırpmanın son kısmında şeritle çapraz geçiş yapar; pencere daralmadan önce tamamen kaybolmalı. */
@@ -356,11 +360,11 @@ svg {
 
 .notch.theme-floating .expanded-panel {
   border: 1px solid var(--line);
-  border-radius: var(--notch-radius, 22px);
+  border-radius: var(--notch-radius, 24px);
   top: 6px;
   --strip-clip-radius: min(var(--notch-radius, 28px), calc(var(--compact-height, 34px) / 2));
   --panel-clip-collapsed: inset(0 calc(50% - var(--strip-clip-w, var(--compact-width, 250px)) / 2) calc(100% - var(--strip-clip-h, var(--compact-height, 34px))) round var(--strip-clip-radius));
-  --panel-clip-expanded: inset(0 round var(--notch-radius, 22px));
+  --panel-clip-expanded: inset(0 round var(--notch-radius, 24px));
 }
 
 .notch.theme-pill .collapsed-strip {
@@ -726,7 +730,7 @@ svg {
   display: grid;
   place-items: center;
   border: 1px solid var(--surface-border);
-  border-radius: 15px;
+  border-radius: 16px;
   color: var(--text);
   background: var(--surface);
   transition:
@@ -755,7 +759,7 @@ svg {
 }
 
 .menu-tile.is-unknown .tile-icon {
-  background: rgba(52, 58, 70, 0.95);
+  background: var(--surface);
 }
 
 .menu-tile.is-disabled {
@@ -770,17 +774,17 @@ svg {
 
 .menu-tile.is-busy .tile-icon {
   transform: translateY(-1px) scale(0.96);
-  outline: 2px solid rgba(125, 211, 252, 0.32);
+  outline: 2px solid color-mix(in srgb, var(--active) 45%, transparent);
 }
 
 .menu-tile.is-reordering .tile-icon {
-  border-color: rgba(125, 211, 252, 0.86);
-  background: rgba(14, 116, 144, 0.82);
+  border-color: color-mix(in srgb, var(--active) 70%, transparent);
+  background: color-mix(in srgb, var(--active) 55%, var(--surface));
   transform: translateY(-3px) scale(0.94);
 }
 
 .menu-tile.is-drop-target .tile-icon {
-  outline: 2px solid rgba(125, 211, 252, 0.72);
+  outline: 2px solid color-mix(in srgb, var(--active) 65%, transparent);
   outline-offset: 3px;
 }
 
@@ -836,7 +840,7 @@ svg.fa-icon,
   max-width: 84px;
   min-height: 11px;
   overflow: hidden;
-  color: rgba(255, 255, 255, 0.48);
+  color: var(--dim);
   font-size: 9px;
   font-weight: 600;
   line-height: 1;
@@ -2264,6 +2268,10 @@ input.tool-range:disabled {
   -webkit-app-region: drag;
 }
 
+.settings-sidebar {
+  background: color-mix(in srgb, var(--surface) 55%, var(--panel));
+}
+
 .settings-sidebar-top {
   padding: 2px 8px 14px;
 }
@@ -2287,13 +2295,13 @@ input.tool-range:disabled {
 
 .settings-nav {
   width: 100%;
-  min-height: 38px;
+  min-height: 40px;
   display: grid;
   grid-template-columns: 18px minmax(0, 1fr);
   align-items: center;
   gap: 10px;
   padding: 0 12px;
-  border-radius: 10px;
+  border-radius: 12px;
   color: var(--muted);
   font-size: 13px;
   font-weight: 600;
@@ -2324,7 +2332,7 @@ input.tool-range:disabled {
 
 .settings-nav.is-current {
   color: #ffffff;
-  background: var(--active);
+  background: color-mix(in srgb, var(--text) 13%, transparent);
 }
 
 .settings-main {
@@ -3551,8 +3559,8 @@ input.settings-search::placeholder {
 
 .switch {
   position: relative;
-  width: 44px;
-  height: 24px;
+  width: 46px;
+  height: 26px;
   border: 0;
   border-radius: 999px;
   background: color-mix(in srgb, var(--text) 18%, transparent);
@@ -3563,19 +3571,19 @@ input.settings-search::placeholder {
   position: absolute;
   top: 3px;
   left: 3px;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   background: #ffffff;
   transition: left 130ms ease, background 130ms ease;
 }
 
 .switch.is-on {
-  background: var(--active);
+  background: #30d158;
 }
 
 .switch.is-on::after {
-  left: 23px;
+  left: 24px;
   background: #ffffff;
 }
 

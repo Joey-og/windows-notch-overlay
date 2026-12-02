@@ -387,7 +387,7 @@ const DEFAULT_SETTINGS = {
     showStatus: true,
     showMedia: true,
     compactSeconds: true,
-    language: 'tr',
+    language: 'en',
     settingsMode: 'advanced',
     mediaSource: 'spotify',
     mediaPlayerStyle: 'modern',
@@ -399,7 +399,7 @@ const DEFAULT_SETTINGS = {
     colorTheme: 'default',
     customTheme: DEFAULT_CUSTOM_THEME,
     notchStyle: 'attached',
-    cornerRadius: 18,
+    cornerRadius: 24,
     compactWidth: 250,
     compactHeight: 34,
     menuOrder: DEFAULT_MENU_ORDER
@@ -1763,7 +1763,7 @@ function syncExternalAppsVisibility() {
 
 async function loadLanguage(code) {
   try {
-    currentDictionary = await api.getLanguage(code || 'tr') || {};
+    currentDictionary = await api.getLanguage(code || 'en') || {};
   } catch {
     currentDictionary = {};
   }
@@ -1779,14 +1779,14 @@ async function renderLanguageOptions(selectedCode) {
   const languages = availableLanguages.length
     ? availableLanguages
     : [
-      { code: 'tr', nativeName: 'Türkçe' },
-      { code: 'en', nativeName: 'English' }
+      { code: 'en', nativeName: 'English' },
+      { code: 'tr', nativeName: 'Türkçe' }
     ];
 
   elements.languageSelect.innerHTML = languages.map((language) => (
     `<option value="${escapeHtml(language.code)}">${escapeHtml(language.nativeName || language.name || language.code)}</option>`
   )).join('');
-  elements.languageSelect.value = languages.some((language) => language.code === selectedCode) ? selectedCode : 'tr';
+  elements.languageSelect.value = languages.some((language) => language.code === selectedCode) ? selectedCode : 'en';
 }
 
 function applyCustomColorPreview(key, value) {

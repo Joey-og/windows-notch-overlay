@@ -25,14 +25,14 @@ async function listLanguages() {
     return languages.sort((a, b) => a.code.localeCompare(b.code));
   } catch {
     return [
-      { code: 'tr', name: 'Turkish', nativeName: 'Türkçe' },
-      { code: 'en', name: 'English', nativeName: 'English' }
+      { code: 'en', name: 'English', nativeName: 'English' },
+      { code: 'tr', name: 'Turkish', nativeName: 'Türkçe' }
     ];
   }
 }
 
 async function readLanguage(code) {
-  const safeCode = String(code || 'tr').replace(/[^a-z0-9_-]/gi, '');
+  const safeCode = String(code || 'en').replace(/[^a-z0-9_-]/gi, '');
   const target = path.join(i18nDir(), `${safeCode}.json`);
   const raw = await fs.readFile(target, 'utf8');
   return JSON.parse(raw);
@@ -42,7 +42,7 @@ async function getLanguage(code) {
   try {
     return await readLanguage(code);
   } catch {
-    return readLanguage('tr');
+    return readLanguage('en');
   }
 }
 

@@ -8,7 +8,7 @@ const DEFAULT_SETTINGS = Object.freeze({
     showStatus: true,
     showMedia: true,
     compactSeconds: true,
-    language: 'tr',
+    language: 'en',
     settingsMode: 'advanced',
     mediaSource: 'spotify',
     mediaPlayerStyle: 'modern',
@@ -19,14 +19,14 @@ const DEFAULT_SETTINGS = Object.freeze({
     alarmTone: 'classic',
     colorTheme: 'default',
     customTheme: {
-      panel: '#0a0c10',
-      surface: '#171b22',
-      text: '#f4f7fb',
-      active: '#0f766e',
-      connected: '#2563eb'
+      panel: '#1e1e22',
+      surface: '#2b2b30',
+      text: '#ffffff',
+      active: '#0a84ff',
+      connected: '#0a84ff'
     },
     notchStyle: 'attached',
-    cornerRadius: 18,
+    cornerRadius: 24,
     compactWidth: 250,
     compactHeight: 34,
     menuOrder: [

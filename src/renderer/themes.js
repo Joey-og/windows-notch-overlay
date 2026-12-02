@@ -1,17 +1,30 @@
 // Ana çentik penceresi ile ayrı medya penceresinin ortak renk temaları.
 const NotchThemes = (() => {
-  const DEFAULT_CUSTOM_THEME = Object.freeze({
-    panel: '#0a0c10',
-    surface: '#171b22',
-    text: '#f4f7fb',
-    active: '#0f766e',
-    connected: '#2563eb'
+  // Default palette: charcoal panel, lighter gray cards, blue accent.
+  const NUSA_THEME = Object.freeze({
+    panel: '#1e1e22',
+    surface: '#2b2b30',
+    text: '#ffffff',
+    active: '#0a84ff',
+    connected: '#0a84ff'
   });
+
+  const DEFAULT_CUSTOM_THEME = Object.freeze({ ...NUSA_THEME });
 
   const THEME_PRESETS = Object.freeze({
     default: {
+      name: 'Nusa',
+      colors: NUSA_THEME
+    },
+    midnight: {
       name: 'Gece',
-      colors: DEFAULT_CUSTOM_THEME
+      colors: {
+        panel: '#0a0c10',
+        surface: '#171b22',
+        text: '#f4f7fb',
+        active: '#0f766e',
+        connected: '#2563eb'
+      }
     },
     slate: {
       name: 'Grafit',
@@ -107,6 +120,7 @@ const NotchThemes = (() => {
 
   return Object.freeze({
     DEFAULT_CUSTOM_THEME,
+    NUSA_THEME,
     THEME_PRESETS,
     hexToRgba,
     themeColors,
